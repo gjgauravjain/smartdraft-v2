@@ -9,7 +9,7 @@ const UploadCsvModalHost = () => {
     (state) => state.uploadCsvTransactionTypeModal,
   );
 
-  if (!user?.isStaff) return null;
+  if (!user?.isSuperuser) return null;
   if (!uploadCsvTransactionTypeModal?.transactionType) return null;
 
   return (

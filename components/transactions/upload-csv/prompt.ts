@@ -11,7 +11,7 @@ export const promptSaveToCsv = (
     setUploadCsvTransactionTypeModal,
   } = useStore.getState();
 
-  if (!user?.isStaff) return;
+  if (!user?.isSuperuser) return;
 
   const nextPrompts = prompts.filter(
     (prompt): prompt is UploadCsvTransactionType =>

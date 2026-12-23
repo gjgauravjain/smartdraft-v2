@@ -1,14 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PlayerFormEntryType } from "@/app/api/type/player-profile";
-import { useGetPlayerForms } from "@/app/api/react-query/player-profile";
+import {
+  useGetFormTemplates,
+  useGetPlayerForms,
+} from "@/app/api/react-query/player-profile";
 import { ErrorState } from "@/components/common/ErrorState";
+import SdTable, { SdColumnDef } from "@/components/common/SdTable";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate } from "@/lib/utils";
 import { Plus } from "lucide-react";
+import { EntryCell } from "./EntryCell";
 import { EntryFormDialog } from "./EntryFormDialog";
 import { EntryViewDialog } from "./EntryViewDialog";
+import { TemplateChip } from "./TemplateChip";
+import { getTemplateLabel } from "./util";
+
+const ALL_TEMPLATES = "all";
 
 type NotesFormsTabProps = {
   orgId: string;
@@ -17,20 +34,63 @@ type NotesFormsTabProps = {
   canChange: boolean;
 };
 
-export function NotesFormsTab({
+export const NotesFormsTab = ({
   orgId,
   playerId,
   canSee,
   canChange,
-}: NotesFormsTabProps) {
+}: NotesFormsTabProps) => {
   const { data: entries, isLoading, isError, refetch } = useGetPlayerForms(
     orgId,
     playerId,
     canSee,
   );
+  const { data: templates = [] } = useGetFormTemplates(canSee);
   const [viewEntry, setViewEntry] = useState<PlayerFormEntryType | null>(null);
   const [formEntry, setFormEntry] = useState<PlayerFormEntryType | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [templateFilter, setTemplateFilter] = useState(ALL_TEMPLATES);
+
+  const rows = useMemo(() => {
+    const all = entries ?? [];
+    if (templateFilter === ALL_TEMPLATES) return all;
+    return all.filter((entry) => entry.name === templateFilter);
+  }, [entries, templateFilter]);
+
+  const columns: SdColumnDef<PlayerFormEntryType>[] = [
+    {
+      key: "date",
+      label: "Date",
+      width: "1fr",
+      render: (entry) => (
+        <span className="text-[13px] text-foreground">
+          {formatDate(entry.createdAt, "DD MMM YYYY")}
+        </span>
+      ),
+    },
+    {
+      key: "template",
+      label: "Template",
+      width: "1.2fr",
+      render: (entry) => <TemplateChip templateName={entry.name} />,
+    },
+    {
+      key: "entry",
+      label: "Entry",
+      width: "2.4fr",
+      render: (entry) => <EntryCell entry={entry} />,
+    },
+    {
+      key: "author",
+      label: "Author",
+      width: "1fr",
+      render: (entry) => (
+        <span className="text-[13px] text-muted-foreground">
+          {entry.createdBy}
+        </span>
+      ),
+    },
+  ];
 
   if (!canSee) {
     return (
@@ -48,11 +108,23 @@ export function NotesFormsTab({
     return <ErrorState message="Could not load this tab." onRetry={refetch} />;
   }
 
-  const rows = entries ?? [];
-
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
+    <div className="overflow-hidden rounded-xl border border-border bg-card p-4">
+      <div className="mb-2.5 flex items-center gap-2">
+        <Select value={templateFilter} onValueChange={setTemplateFilter}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_TEMPLATES}>All templates</SelectItem>
+            {templates.map((template) => (
+              <SelectItem key={template.name} value={template.name}>
+                {getTemplateLabel(template.name)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="flex-1" />
         {canChange && (
           <Button size="sm" onClick={() => setIsAdding(true)}>
             <Plus className="h-4 w-4" /> New entry
@@ -65,28 +137,13 @@ export function NotesFormsTab({
           No entries
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {rows.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              onClick={() => setViewEntry(entry)}
-              className="rounded-xl border border-border bg-card p-3.5 text-left transition-colors hover:bg-accent/40"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-foreground">
-                  {entry.name}
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  {entry.createdAt} · {entry.createdBy}
-                </span>
-              </div>
-              <p className="mt-1 line-clamp-2 text-[12.5px] text-muted-foreground">
-                {entry.fields.map((field) => field.value).filter(Boolean).join(" · ")}
-              </p>
-            </button>
-          ))}
-        </div>
+        <SdTable
+          data={rows}
+          columns={columns}
+          rowKey={(entry) => entry.id}
+          onRowClick={(entry) => setViewEntry(entry)}
+          className="-mx-4 -mb-4 rounded-none rounded-b-xl border-0"
+        />
       )}
 
       <EntryViewDialog
@@ -113,4 +170,4 @@ export function NotesFormsTab({
       />
     </div>
   );
-}
+};

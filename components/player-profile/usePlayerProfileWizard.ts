@@ -12,7 +12,7 @@ import {
 } from "@/app/api/react-query/player-profile";
 import { PlayerProfileTabId } from "./type";
 
-export function usePlayerProfileWizard() {
+export const usePlayerProfileWizard = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { currentOrganisation } = useAppState();
@@ -70,4 +70,4 @@ export function usePlayerProfileWizard() {
     canChangeListManagement: canChange("list_management"),
     canSeeTalentOrder: canSee("talent_order"),
   };
-}
+};

@@ -36,6 +36,7 @@ export type PlayerProfileType = {
   externalId: string | null;
   eligibility: PlayerProfileEligibilityChip[];
   awardsSummary: PlayerProfileAwardSummary[];
+  currentManagementAllocation: PlayerManagerType | null;
 };
 
 export type StatPresetField = {

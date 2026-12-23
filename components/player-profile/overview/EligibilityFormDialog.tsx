@@ -23,13 +23,13 @@ type EligibilityFormDialogProps = {
   row: PlayerEligibilityRowType | null;
 };
 
-export function EligibilityFormDialog({
+export const EligibilityFormDialog = ({
   orgId,
   playerId,
   open,
   onClose,
   row,
-}: EligibilityFormDialogProps) {
+}: EligibilityFormDialogProps) => {
   const { data: teams = [] } = useGetTeams();
   const { form, handleSubmit, handleCancel, isSubmitting } =
     useEligibilityFormDialogWizard({ orgId, playerId, open, onClose, row });
@@ -91,4 +91,4 @@ export function EligibilityFormDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

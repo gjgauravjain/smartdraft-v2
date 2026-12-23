@@ -27,13 +27,13 @@ type ContractFormDialogProps = {
   contract: PlayerContractType | null;
 };
 
-export function ContractFormDialog({
+export const ContractFormDialog = ({
   orgId,
   playerId,
   open,
   onClose,
   contract,
-}: ContractFormDialogProps) {
+}: ContractFormDialogProps) => {
   const { data: teams = [] } = useGetTeams();
   const { data: contractTypeOptions = {} } = useGetContractTypeOptions(open);
   const { data: endReasons = [] } = useGetContractEndReasons(open);
@@ -127,4 +127,4 @@ export function ContractFormDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

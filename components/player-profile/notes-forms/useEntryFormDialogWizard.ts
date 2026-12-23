@@ -11,6 +11,7 @@ import {
   useGetFormTemplates,
   useUpdateFormEntry,
 } from "@/app/api/react-query/player-profile";
+import { getTemplateLabel } from "./util";
 
 const TEMPLATE_NAME_FIELD = "__templateName";
 
@@ -24,13 +25,13 @@ type UseEntryFormDialogWizardArgs = {
   entry: PlayerFormEntryType | null;
 };
 
-export function useEntryFormDialogWizard({
+export const useEntryFormDialogWizard = ({
   orgId,
   playerId,
   open,
   onClose,
   entry,
-}: UseEntryFormDialogWizardArgs) {
+}: UseEntryFormDialogWizardArgs) => {
   const templatesQuery = useGetFormTemplates(open);
   const createEntry = useCreateFormEntry(orgId, playerId);
   const updateEntry = useUpdateFormEntry(orgId, playerId);
@@ -56,14 +57,14 @@ export function useEntryFormDialogWizard({
     const next: EntryFormValues = { [TEMPLATE_NAME_FIELD]: template.name };
     template.fields.forEach((field) => {
       const existing = entry?.fields.find(
-        (item) => item.fieldName === field.fieldName,
+        (item) => item.fieldName === field.fieldId,
       );
       next[field.fieldId] = existing?.value != null ? String(existing.value) : "";
     });
     form.reset(next);
   }, [template, entry]);
 
-  function handleSubmit(values: EntryFormValues) {
+  const handleSubmit = (values: EntryFormValues) => {
     if (!template) {
       form.setError(TEMPLATE_NAME_FIELD, { message: "Choose a form." });
       return;
@@ -98,15 +99,19 @@ export function useEntryFormDialogWizard({
             ?.data?.detail ?? "Could not save this entry.";
         toast.error(message);
       });
-  }
+  };
 
-  function handleCancel() {
+  const handleCancel = () => {
     form.reset({ [TEMPLATE_NAME_FIELD]: entry?.name ?? "" });
     onClose();
-  }
+  };
 
   const templateOptions = useMemo(
-    () => templates.map((item) => ({ label: item.name, value: item.name })),
+    () =>
+      templates.map((item) => ({
+        label: getTemplateLabel(item.name),
+        value: item.name,
+      })),
     [templates],
   );
 
@@ -119,4 +124,4 @@ export function useEntryFormDialogWizard({
     handleCancel,
     isSubmitting: createEntry.isPending || updateEntry.isPending,
   };
-}
+};

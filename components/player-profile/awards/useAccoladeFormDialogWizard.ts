@@ -17,13 +17,13 @@ type UseAccoladeFormDialogWizardArgs = {
   accolade: PlayerAccoladeType | null;
 };
 
-export function useAccoladeFormDialogWizard({
+export const useAccoladeFormDialogWizard = ({
   orgId,
   playerId,
   open,
   onClose,
   accolade,
-}: UseAccoladeFormDialogWizardArgs) {
+}: UseAccoladeFormDialogWizardArgs) => {
   const createAccolade = useCreateAccolade(orgId, playerId);
   const updateAccolade = useUpdateAccolade(orgId, playerId);
 
@@ -37,7 +37,7 @@ export function useAccoladeFormDialogWizard({
     form.reset(toFormValues(accolade));
   }, [open, accolade]);
 
-  function handleSubmit(values: AccoladeSchema) {
+  const handleSubmit = (values: AccoladeSchema) => {
     const mutation = accolade
       ? updateAccolade.mutateAsync({ id: accolade.id, ...values })
       : createAccolade.mutateAsync(values);
@@ -53,12 +53,12 @@ export function useAccoladeFormDialogWizard({
             ?.data?.detail ?? "Could not save this award.";
         toast.error(message);
       });
-  }
+  };
 
-  function handleCancel() {
+  const handleCancel = () => {
     form.reset(toFormValues(accolade));
     onClose();
-  }
+  };
 
   return {
     form,
@@ -66,12 +66,12 @@ export function useAccoladeFormDialogWizard({
     handleCancel,
     isSubmitting: createAccolade.isPending || updateAccolade.isPending,
   };
-}
+};
 
-function toFormValues(accolade: PlayerAccoladeType | null): AccoladeSchema {
+const toFormValues = (accolade: PlayerAccoladeType | null): AccoladeSchema => {
   return {
     season: accolade?.season ?? "",
     accoladeCategory: accolade?.accoladeCategory ?? "",
     accoladeName: accolade?.accoladeName ?? "",
   };
-}
+};

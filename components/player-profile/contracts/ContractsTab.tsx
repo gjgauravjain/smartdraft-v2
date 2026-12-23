@@ -6,13 +6,23 @@ import {
   useDeleteContract,
   useGetPlayerContracts,
 } from "@/app/api/react-query/player-profile";
+import { useGetTeams } from "@/app/api/react-query/common";
+import { ClubCrest } from "@/components/player-profile/ClubCrest";
 import { ConfirmDangerDialog } from "@/components/common/ConfirmDangerDialog";
 import { ErrorState } from "@/components/common/ErrorState";
+import SdTable, { SdColumnDef } from "@/components/common/SdTable";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate } from "@/lib/utils";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { findTeamCrest, formatContractSeasons } from "../util";
 import { ContractFormDialog } from "./ContractFormDialog";
+
+const formatSigned = (signingDate: string | null): string => {
+  if (!signingDate) return "-";
+  return formatDate(signingDate, "DD MMM YYYY");
+};
 
 type ContractsTabProps = {
   orgId: string;
@@ -20,11 +30,12 @@ type ContractsTabProps = {
   canChange: boolean;
 };
 
-export function ContractsTab({ orgId, playerId, canChange }: ContractsTabProps) {
+export const ContractsTab = ({ orgId, playerId, canChange }: ContractsTabProps) => {
   const { data: contracts, isLoading, isError, refetch } = useGetPlayerContracts(
     orgId,
     playerId,
   );
+  const { data: teams = [] } = useGetTeams();
   const deleteContract = useDeleteContract(orgId, playerId);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -41,6 +52,92 @@ export function ContractsTab({ orgId, playerId, canChange }: ContractsTabProps) 
 
   const rows = contracts ?? [];
 
+  const columns: SdColumnDef<PlayerContractType>[] = [
+    {
+      key: "club",
+      label: "Club",
+      width: "1.2fr",
+      render: (contract) => (
+        <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+          <ClubCrest
+            shortName={contract.teamShortName}
+            image={findTeamCrest(teams, contract.teamShortName)}
+          />
+          {contract.teamShortName}
+        </span>
+      ),
+    },
+    {
+      key: "seasons",
+      label: "Seasons",
+      width: "1fr",
+      render: (contract) => (
+        <span className="text-[13px] font-semibold text-foreground">
+          {formatContractSeasons(contract)}
+        </span>
+      ),
+    },
+    {
+      key: "contractType",
+      label: "Contract type",
+      width: "1.2fr",
+      render: (contract) => (
+        <span className="text-[13px] text-foreground">
+          {contract.contractTypeDescription}
+        </span>
+      ),
+    },
+    {
+      key: "signed",
+      label: "Signed",
+      width: "1fr",
+      render: (contract) => (
+        <span className="text-[13px] text-foreground">
+          {formatSigned(contract.signingDate)}
+        </span>
+      ),
+    },
+    {
+      key: "endReason",
+      label: "End reason",
+      width: "1.2fr",
+      render: (contract) => (
+        <span className="text-[13px] text-muted-foreground">
+          {contract.contractEndReasonDescription ?? "-"}
+        </span>
+      ),
+    },
+    ...(canChange
+      ? [
+          {
+            key: "actions",
+            label: "",
+            width: "80px",
+            align: "right" as const,
+            render: (contract: PlayerContractType) => (
+              <div className="flex justify-end gap-1">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setEditing(contract)}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => setDeleting(contract)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ];
+
   const handleDelete = async () => {
     if (!deleting) return;
     try {
@@ -53,8 +150,9 @@ export function ContractsTab({ orgId, playerId, canChange }: ContractsTabProps) 
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
+    <div className="overflow-hidden rounded-xl border border-border bg-card p-4">
+      <div className="mb-2.5 flex items-center gap-2">
+        <span className="flex-1" />
         {canChange && (
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" /> Add contract
@@ -67,45 +165,12 @@ export function ContractsTab({ orgId, playerId, canChange }: ContractsTabProps) 
           No contracts
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {rows.map((contract) => (
-            <div
-              key={contract.id}
-              className="flex items-center justify-between rounded-xl border border-border bg-card p-3.5"
-            >
-              <div>
-                <p className="text-[13px] font-semibold text-foreground">
-                  {contract.startSeason}–{contract.endSeason} · {contract.teamShortName}
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  {contract.contractTypeDescription}
-                  {contract.contractEndReasonDescription
-                    ? ` · ${contract.contractEndReasonDescription}`
-                    : ""}
-                </p>
-              </div>
-              {canChange && (
-                <div className="flex gap-1.5">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setEditing(contract)}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-destructive"
-                    onClick={() => setDeleting(contract)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <SdTable
+          data={rows}
+          columns={columns}
+          rowKey={(contract) => contract.id}
+          className="-mx-4 -mb-4 rounded-none rounded-b-xl border-0"
+        />
       )}
 
       <ContractFormDialog
@@ -129,4 +194,4 @@ export function ContractsTab({ orgId, playerId, canChange }: ContractsTabProps) 
       />
     </div>
   );
-}
+};

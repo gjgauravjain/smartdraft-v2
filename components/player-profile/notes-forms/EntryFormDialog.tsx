@@ -23,13 +23,13 @@ type EntryFormDialogProps = {
   entry: PlayerFormEntryType | null;
 };
 
-export function EntryFormDialog({
+export const EntryFormDialog = ({
   orgId,
   playerId,
   open,
   onClose,
   entry,
-}: EntryFormDialogProps) {
+}: EntryFormDialogProps) => {
   const {
     form,
     template,
@@ -93,4 +93,4 @@ export function EntryFormDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

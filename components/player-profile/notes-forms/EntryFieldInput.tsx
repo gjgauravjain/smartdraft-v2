@@ -11,12 +11,12 @@ type EntryFieldInputProps = {
   onChange: (value: string) => void;
 };
 
-export function EntryFieldInput({
+export const EntryFieldInput = ({
   field,
   value,
   error,
   onChange,
-}: EntryFieldInputProps) {
+}: EntryFieldInputProps) => {
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-[11.5px] font-bold uppercase tracking-wide text-foreground">
@@ -62,4 +62,4 @@ export function EntryFieldInput({
       {error && <p className="text-[11px] text-destructive">{error}</p>}
     </div>
   );
-}
+};

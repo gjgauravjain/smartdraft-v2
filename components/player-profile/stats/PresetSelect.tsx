@@ -13,7 +13,7 @@ type PresetSelectProps = {
   onChange: (positionCode: string) => void;
 };
 
-export function PresetSelect({ presets, value, onChange }: PresetSelectProps) {
+export const PresetSelect = ({ presets, value, onChange }: PresetSelectProps) => {
   if (!presets.length) return null;
 
   return (
@@ -30,4 +30,4 @@ export function PresetSelect({ presets, value, onChange }: PresetSelectProps) {
       </SelectContent>
     </Select>
   );
-}
+};

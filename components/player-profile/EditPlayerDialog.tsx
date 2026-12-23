@@ -21,13 +21,13 @@ type EditPlayerDialogProps = {
   profile: PlayerProfileType;
 };
 
-export function EditPlayerDialog({
+export const EditPlayerDialog = ({
   orgId,
   playerId,
   open,
   onClose,
   profile,
-}: EditPlayerDialogProps) {
+}: EditPlayerDialogProps) => {
   const { form, handleSubmit, handleCancel, isSubmitting } =
     useEditPlayerDialogWizard({ orgId, playerId, open, onClose, profile });
 
@@ -116,4 +116,4 @@ export function EditPlayerDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

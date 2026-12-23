@@ -5,9 +5,9 @@ import {
   useGetPlayerContracts,
   useGetPlayerEligibilityRows,
   useGetPlayerForms,
-  useGetPlayerManager,
   useGetPlayerRankings,
 } from "@/app/api/react-query/player-profile";
+import { PlayerProfileTabId } from "../type";
 import { AwardsSection } from "./AwardsSection";
 import { ContractsSection } from "./ContractsSection";
 import { EligibilitySection } from "./EligibilitySection";
@@ -27,9 +27,10 @@ type OverviewTabProps = {
   canChangePlayers: boolean;
   canSeeNotesForms: boolean;
   canSeeTalentOrder: boolean;
+  onNavigateTab: (tab: PlayerProfileTabId) => void;
 };
 
-export function OverviewTab({
+export const OverviewTab = ({
   orgId,
   playerId,
   profile,
@@ -38,9 +39,9 @@ export function OverviewTab({
   canChangePlayers,
   canSeeNotesForms,
   canSeeTalentOrder,
-}: OverviewTabProps) {
+  onNavigateTab,
+}: OverviewTabProps) => {
   const contractsQuery = useGetPlayerContracts(orgId, playerId);
-  const managerQuery = useGetPlayerManager(orgId, playerId);
   const eligibilityQuery = useGetPlayerEligibilityRows(orgId, playerId);
   const rankingsQuery = useGetPlayerRankings(orgId, playerId, canSeeTalentOrder);
   const notesQuery = useGetPlayerForms(orgId, playerId, canSeeNotesForms);
@@ -56,28 +57,29 @@ export function OverviewTab({
         <PlayingHistorySection
           availability={statsSummary?.availability ?? []}
           isLoading={isStatsSummaryLoading}
+          onViewAllSeasons={() => onNavigateTab("stats")}
         />
         <LastFiveGamesSection
           recentGames={statsSummary?.recentGames ?? []}
           statFields={statsSummary?.defaultPreset.stats ?? []}
           isLoading={isStatsSummaryLoading}
+          onViewAll={() => onNavigateTab("stats")}
         />
         <LatestNotesSection
           notes={notesQuery.data ?? []}
           isLoading={notesQuery.isLoading}
           visible={canSeeNotesForms}
+          onViewAll={() => onNavigateTab("notes_forms")}
         />
       </div>
 
       <div className="flex flex-col gap-4">
-        <PlayerManagerSection
-          manager={managerQuery.data ?? null}
-          isLoading={managerQuery.isLoading}
-        />
+        <PlayerManagerSection manager={profile.currentManagementAllocation} />
         <ContractsSection
           contracts={contractsForbidden ? null : contractsQuery.data ?? null}
           isLoading={contractsQuery.isLoading}
           visible={!contractsForbidden}
+          onViewAll={() => onNavigateTab("contracts")}
         />
         <EligibilitySection
           orgId={orgId}
@@ -91,9 +93,12 @@ export function OverviewTab({
           isLoading={rankingsQuery.isLoading}
           visible={canSeeTalentOrder}
         />
-        <AwardsSection awards={profile.awardsSummary} />
+        <AwardsSection
+          awards={profile.awardsSummary}
+          onViewAll={() => onNavigateTab("awards")}
+        />
         <ReferenceSection externalId={profile.externalId} />
       </div>
     </div>
   );
-}
+};

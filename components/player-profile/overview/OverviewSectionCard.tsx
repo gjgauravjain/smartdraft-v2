@@ -10,16 +10,16 @@ type OverviewSectionCardProps = {
   children: ReactNode;
 };
 
-export function OverviewSectionCard({
+export const OverviewSectionCard = ({
   title,
   action,
   isLoading,
   isEmpty,
   emptyLabel = "Nothing to show",
   children,
-}: OverviewSectionCardProps) {
+}: OverviewSectionCardProps) => {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="overflow-hidden rounded-xl border border-border bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[13px] font-bold text-foreground">{title}</h2>
         {action}
@@ -33,4 +33,4 @@ export function OverviewSectionCard({
       )}
     </div>
   );
-}
+};

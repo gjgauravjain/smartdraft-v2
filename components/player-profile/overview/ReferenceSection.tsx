@@ -1,13 +1,18 @@
+import { OverviewSectionCard } from "./OverviewSectionCard";
+
 type ReferenceSectionProps = {
   externalId: string | null;
 };
 
-export function ReferenceSection({ externalId }: ReferenceSectionProps) {
-  if (!externalId) return null;
-
+export const ReferenceSection = ({ externalId }: ReferenceSectionProps) => {
   return (
-    <p className="px-1 text-[11px] text-muted-foreground">
-      Champion Data ID: {externalId}
-    </p>
+    <OverviewSectionCard title="Reference">
+      <div className="grid grid-cols-[130px_minmax(0,1fr)] gap-2 py-1 text-[12px]">
+        <span className="text-muted-foreground">Champion Data ID</span>
+        <span className="font-semibold break-words text-foreground">
+          {externalId || "-"}
+        </span>
+      </div>
+    </OverviewSectionCard>
   );
-}
+};

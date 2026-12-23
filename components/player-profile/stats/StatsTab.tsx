@@ -4,9 +4,8 @@ import { useState } from "react";
 import { PlayerStatsSummaryType } from "@/app/api/type/player-profile";
 import { useGetStatsPresets } from "@/app/api/react-query/player-profile";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PlayingHistoryChart } from "../playing-history-chart/PlayingHistoryChart";
 import { CareerStrip } from "./CareerStrip";
-import { PlayingHistoryGrid } from "./PlayingHistoryGrid";
-import { PresetSelect } from "./PresetSelect";
 import { SeasonStatsTable } from "./SeasonStatsTable";
 
 type StatsTabProps = {
@@ -16,12 +15,12 @@ type StatsTabProps = {
   isLoading: boolean;
 };
 
-export function StatsTab({
+export const StatsTab = ({
   orgId,
   playerId,
   statsSummary,
   isLoading,
-}: StatsTabProps) {
+}: StatsTabProps) => {
   const presetsQuery = useGetStatsPresets(orgId);
   const [selectedPositionCode, setSelectedPositionCode] = useState<
     string | null
@@ -49,17 +48,13 @@ export function StatsTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <CareerStrip career={statsSummary.career} />
-
+      <CareerStrip
+        career={statsSummary.career}
+        presets={presets}
+        activePositionCode={activePositionCode}
+        onPresetChange={setSelectedPositionCode}
+      />
       <div className="rounded-xl border border-border bg-card p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[13px] font-bold text-foreground">Seasons</h2>
-          <PresetSelect
-            presets={presets}
-            value={activePositionCode}
-            onChange={setSelectedPositionCode}
-          />
-        </div>
         <SeasonStatsTable
           orgId={orgId}
           playerId={playerId}
@@ -67,13 +62,15 @@ export function StatsTab({
           columns={activePreset.stats}
         />
       </div>
-
       <div className="rounded-xl border border-border bg-card p-4">
         <h2 className="mb-3 text-[13px] font-bold text-foreground">
           Playing history
         </h2>
-        <PlayingHistoryGrid availability={statsSummary.availability} />
+        <PlayingHistoryChart
+          availability={statsSummary.availability}
+          tileSize={22}
+        />
       </div>
     </div>
   );
-}
+};

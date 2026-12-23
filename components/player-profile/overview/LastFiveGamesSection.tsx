@@ -1,19 +1,59 @@
 import { PlayerRecentGame, StatPresetField } from "@/app/api/type/player-profile";
+import SdTable, { SdColumnDef } from "@/components/common/SdTable";
 import { formatStatValue } from "../util";
 import { OverviewSectionCard } from "./OverviewSectionCard";
+import { SectionLink } from "./SectionLink";
 
 type LastFiveGamesSectionProps = {
   recentGames: PlayerRecentGame[];
   statFields: StatPresetField[];
   isLoading: boolean;
+  onViewAll: () => void;
 };
 
-export function LastFiveGamesSection({
+export const LastFiveGamesSection = ({
   recentGames,
   statFields,
   isLoading,
-}: LastFiveGamesSectionProps) {
-  const columns = statFields.slice(0, 6);
+  onViewAll,
+}: LastFiveGamesSectionProps) => {
+  const statColumns = statFields.slice(0, 6);
+
+  const columns: SdColumnDef<PlayerRecentGame>[] = [
+    {
+      key: "round",
+      label: "Round",
+      width: "1.6fr",
+      render: (game) => (
+        <span className="text-[13px] font-semibold text-foreground">
+          {game.roundName}
+        </span>
+      ),
+    },
+    {
+      key: "opponent",
+      label: "Opponent",
+      width: "1.6fr",
+      render: (game) => (
+        <span className="text-[13px] text-muted-foreground">
+          {game.opponent}
+        </span>
+      ),
+    },
+    ...statColumns.map(
+      (field): SdColumnDef<PlayerRecentGame> => ({
+        key: field.fieldName,
+        label: field.shortName,
+        width: "0.8fr",
+        align: "right",
+        render: (game) => (
+          <span className="text-[13px] tabular-nums text-foreground">
+            {formatStatValue(game.stats[field.fieldName], field.unit)}
+          </span>
+        ),
+      }),
+    ),
+  ];
 
   return (
     <OverviewSectionCard
@@ -21,43 +61,14 @@ export function LastFiveGamesSection({
       isLoading={isLoading}
       isEmpty={!isLoading && recentGames.length === 0}
       emptyLabel="No match stats"
+      action={recentGames.length > 0 && <SectionLink label="All stats" onClick={onViewAll} />}
     >
-      <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th className="pb-1.5 pr-3 font-medium">Round</th>
-              <th className="pb-1.5 pr-3 font-medium">Opponent</th>
-              {columns.map((field) => (
-                <th
-                  key={field.fieldName}
-                  title={field.displayName}
-                  className="pb-1.5 pr-3 text-right font-medium"
-                >
-                  {field.shortName}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {recentGames.map((game) => (
-              <tr key={`${game.roundName}-${game.opponent}`}>
-                <td className="py-1 pr-3 font-semibold text-foreground">
-                  {game.roundName}
-                </td>
-                <td className="py-1 pr-3 text-muted-foreground">
-                  {game.opponent}
-                </td>
-                {columns.map((field) => (
-                  <td key={field.fieldName} className="py-1 pr-3 text-right tabular-nums">
-                    {formatStatValue(game.stats[field.fieldName], field.unit)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SdTable
+        data={recentGames}
+        columns={columns}
+        rowKey={(game) => `${game.roundName}-${game.opponent}`}
+        className="-mx-4 -mb-4 rounded-none rounded-b-xl border-0"
+      />
     </OverviewSectionCard>
   );
-}
+};

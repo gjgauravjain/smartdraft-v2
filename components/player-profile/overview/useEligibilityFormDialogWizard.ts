@@ -17,13 +17,13 @@ type UseEligibilityFormDialogWizardArgs = {
   row: PlayerEligibilityRowType | null;
 };
 
-export function useEligibilityFormDialogWizard({
+export const useEligibilityFormDialogWizard = ({
   orgId,
   playerId,
   open,
   onClose,
   row,
-}: UseEligibilityFormDialogWizardArgs) {
+}: UseEligibilityFormDialogWizardArgs) => {
   const createEligibility = useCreateEligibility(orgId, playerId);
   const updateEligibility = useUpdateEligibility(orgId, playerId);
 
@@ -37,7 +37,7 @@ export function useEligibilityFormDialogWizard({
     form.reset(toFormValues(row));
   }, [open, row]);
 
-  function handleSubmit(values: EligibilitySchema) {
+  const handleSubmit = (values: EligibilitySchema) => {
     const payload = {
       eligibilityType: values.eligibilityType,
       season: values.season,
@@ -60,12 +60,12 @@ export function useEligibilityFormDialogWizard({
             ?.data?.detail ?? "Could not save this eligibility.";
         toast.error(message);
       });
-  }
+  };
 
-  function handleCancel() {
+  const handleCancel = () => {
     form.reset(toFormValues(row));
     onClose();
-  }
+  };
 
   return {
     form,
@@ -73,13 +73,13 @@ export function useEligibilityFormDialogWizard({
     handleCancel,
     isSubmitting: createEligibility.isPending || updateEligibility.isPending,
   };
-}
+};
 
-function toFormValues(row: PlayerEligibilityRowType | null): EligibilitySchema {
+const toFormValues = (row: PlayerEligibilityRowType | null): EligibilitySchema => {
   return {
     eligibilityType: row?.eligibilityType ?? "",
     season: row?.season ?? "",
     teamId: row?.teamId ?? "",
     eligibilityStatus: row?.eligibilityStatus ?? "",
   };
-}
+};

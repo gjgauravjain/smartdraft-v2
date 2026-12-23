@@ -6,6 +6,7 @@ import { PlayerSeasonStatRow, StatPresetField } from "@/app/api/type/player-prof
 import { useGetPlayerStatsSeason } from "@/app/api/react-query/player-profile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatStatValue } from "../util";
+import { RoundDetailTable } from "./RoundDetailTable";
 
 type SeasonRowProps = {
   orgId: string;
@@ -14,7 +15,7 @@ type SeasonRowProps = {
   columns: StatPresetField[];
 };
 
-export function SeasonRow({ orgId, playerId, season, columns }: SeasonRowProps) {
+export const SeasonRow = ({ orgId, playerId, season, columns }: SeasonRowProps) => {
   const [expanded, setExpanded] = useState(false);
   const seasonDetailQuery = useGetPlayerStatsSeason(
     orgId,
@@ -67,49 +68,4 @@ export function SeasonRow({ orgId, playerId, season, columns }: SeasonRowProps) 
       )}
     </>
   );
-}
-
-function RoundDetailTable({
-  rounds,
-  columns,
-}: {
-  rounds: { roundName: string; date: string; opponent: string; venue: string; stats: Record<string, number | string | null> }[];
-  columns: StatPresetField[];
-}) {
-  if (!rounds.length) {
-    return <p className="text-[12px] text-muted-foreground">No match stats</p>;
-  }
-
-  return (
-    <table className="w-full text-[11.5px]">
-      <thead>
-        <tr className="text-left text-muted-foreground">
-          <th className="pb-1 pr-3 font-medium">Round</th>
-          <th className="pb-1 pr-3 font-medium">Opponent</th>
-          <th className="pb-1 pr-3 font-medium">Venue</th>
-          {columns.map((field) => (
-            <th key={field.fieldName} className="pb-1 pr-3 text-right font-medium">
-              {field.shortName}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rounds.map((round) => (
-          <tr key={`${round.roundName}-${round.date}`}>
-            <td className="py-0.5 pr-3 font-semibold text-foreground">
-              {round.roundName}
-            </td>
-            <td className="py-0.5 pr-3 text-muted-foreground">{round.opponent}</td>
-            <td className="py-0.5 pr-3 text-muted-foreground">{round.venue}</td>
-            {columns.map((field) => (
-              <td key={field.fieldName} className="py-0.5 pr-3 text-right tabular-nums">
-                {formatStatValue(round.stats[field.fieldName], field.unit)}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+};

@@ -68,6 +68,9 @@ export const transformPlayerProfile = (data: any): PlayerProfileType => ({
         seasonsLabel: item?.seasons_label ?? "",
       }))
     : [],
+  currentManagementAllocation: transformPlayerManager(
+    data.current_management_allocation,
+  ),
 });
 
 export const transformPlayerStatsSummary = (
@@ -216,15 +219,29 @@ export const transformPlayerForms = (data: any): PlayerFormEntryType[] => {
     id: String(item?.id ?? ""),
     name: item?.name ?? "",
     createdAt: item?.created_at ?? "",
-    createdBy: item?.created_by ?? "",
+    createdBy: formatCreatedBy(item?.created_by),
     fields: Array.isArray(item?.fields)
       ? item.fields.map((field: any) => ({
-          fieldName: field?.schema?.field_name ?? field?.field_name ?? "",
-          label: field?.schema?.label ?? field?.label ?? "",
+          fieldName: field?.id ?? field?.schema?.field_id ?? field?.field_name ?? "",
+          label:
+            field?.schema?.field_label ??
+            field?.schema?.field_name ??
+            field?.label ??
+            "",
           value: field?.value ?? null,
         }))
       : [],
   }));
+};
+
+const formatCreatedBy = (createdBy: any): string => {
+  if (!createdBy) return "";
+  if (typeof createdBy === "string") return createdBy;
+
+  const name = [createdBy.first_name, createdBy.last_name]
+    .filter(Boolean)
+    .join(" ");
+  return name || createdBy.email || "";
 };
 
 export const transformContractEndReasons = (

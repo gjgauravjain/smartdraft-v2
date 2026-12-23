@@ -17,13 +17,13 @@ type UseContractFormDialogWizardArgs = {
   contract: PlayerContractType | null;
 };
 
-export function useContractFormDialogWizard({
+export const useContractFormDialogWizard = ({
   orgId,
   playerId,
   open,
   onClose,
   contract,
-}: UseContractFormDialogWizardArgs) {
+}: UseContractFormDialogWizardArgs) => {
   const createContract = useCreateContract(orgId, playerId);
   const updateContract = useUpdateContract(orgId, playerId);
 
@@ -39,7 +39,7 @@ export function useContractFormDialogWizard({
     form.reset(toFormValues(contract));
   }, [open, contract]);
 
-  function handleSubmit(values: ContractSchema) {
+  const handleSubmit = (values: ContractSchema) => {
     const mutation = contract
       ? updateContract.mutateAsync({
           id: contract.id,
@@ -63,12 +63,12 @@ export function useContractFormDialogWizard({
             ?.data?.detail ?? "Could not save this contract.";
         toast.error(message);
       });
-  }
+  };
 
-  function handleCancel() {
+  const handleCancel = () => {
     form.reset(toFormValues(contract));
     onClose();
-  }
+  };
 
   return {
     form,
@@ -76,9 +76,9 @@ export function useContractFormDialogWizard({
     handleCancel,
     isSubmitting: createContract.isPending || updateContract.isPending,
   };
-}
+};
 
-function toFormValues(contract: PlayerContractType | null): ContractSchema {
+const toFormValues = (contract: PlayerContractType | null): ContractSchema => {
   return {
     team: "",
     startSeason: contract?.startSeason ?? "",
@@ -87,4 +87,4 @@ function toFormValues(contract: PlayerContractType | null): ContractSchema {
     signingDate: contract?.signingDate ?? "",
     contractEndReason: contract?.contractEndReason ?? "",
   };
-}
+};

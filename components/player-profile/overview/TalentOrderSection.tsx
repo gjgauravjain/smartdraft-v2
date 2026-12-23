@@ -7,11 +7,11 @@ type TalentOrderSectionProps = {
   visible: boolean;
 };
 
-export function TalentOrderSection({
+export const TalentOrderSection = ({
   rankings,
   isLoading,
   visible,
-}: TalentOrderSectionProps) {
+}: TalentOrderSectionProps) => {
   if (!visible) return null;
 
   return (
@@ -21,17 +21,28 @@ export function TalentOrderSection({
       isEmpty={!isLoading && rankings.length === 0}
       emptyLabel="Not ranked on any list"
     >
-      <div className="flex flex-col gap-1.5 text-[12.5px]">
+      <div className="flex flex-col">
         {rankings.map((row) => (
-          <div key={row.rankingListId} className="flex items-center justify-between">
-            <span className="text-foreground">{row.name}</span>
-            <span className="text-muted-foreground">
-              {row.ranking} of {row.total}
-              {row.tier ? ` · ${row.tier}` : ""}
+          <div
+            key={row.rankingListId}
+            className="flex min-h-9 flex-wrap items-center gap-2 border-b border-border py-1.5 last:border-0"
+          >
+            <span className="text-[13px] font-semibold text-foreground">
+              {row.name}
             </span>
+            <span className="flex-1" />
+            <span className="text-[12.5px] text-foreground">
+              {row.ranking}
+              <span className="text-muted-foreground"> of {row.total}</span>
+            </span>
+            {row.tier && (
+              <span className="text-[12.5px] text-muted-foreground">
+                Tier {row.tier}
+              </span>
+            )}
           </div>
         ))}
       </div>
     </OverviewSectionCard>
   );
-}
+};

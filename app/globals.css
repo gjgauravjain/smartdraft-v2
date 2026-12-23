@@ -84,6 +84,18 @@
 
   /* Father-Son pick accent */
   --color-fs-pick: var(--fs-pick);
+
+  /* Playing-history availability tiles (Player Profile) */
+  --color-avail-played: var(--avail-played);
+
+  /* Category chips (Notes & Forms template tags) */
+  --color-cat-blue-bg: var(--cat-blue-bg);
+  --color-cat-blue-fg: var(--cat-blue-fg);
+  --color-cat-violet-bg: var(--cat-violet-bg);
+  --color-cat-violet-fg: var(--cat-violet-fg);
+
+  /* Hero band fallback (Player Profile, no club colour) */
+  --color-band-none: var(--band-none);
 }
 
 :root {
@@ -190,6 +202,18 @@
 
   /* Sub-heading accent text */
   --sub-heading: oklch(49% 0.132 360); /* accentText light = maroon */
+
+  /* Playing-history availability tiles (Player Profile) */
+  --avail-played: #4b5666;
+
+  /* Category chips (Notes & Forms template tags) */
+  --cat-blue-bg: #e8eef7;
+  --cat-blue-fg: #3c5a86;
+  --cat-violet-bg: #eeeaf6;
+  --cat-violet-fg: #5f4a8a;
+
+  /* Hero band fallback (Player Profile, no club colour) */
+  --band-none: #2f3a4a;
 }
 
 .dark {
@@ -302,6 +326,18 @@
 
   /* Sub-heading — dark promotes to dimmed Lions gold for legibility */
   --sub-heading: oklch(81% 0.113 80); /* accentText dark ≈ #E8B968 */
+
+  /* Playing-history availability tiles (Player Profile) */
+  --avail-played: #9aa7ba;
+
+  /* Category chips (Notes & Forms template tags) */
+  --cat-blue-bg: rgba(96, 140, 200, 0.16);
+  --cat-blue-fg: #a9c4ea;
+  --cat-violet-bg: rgba(140, 112, 196, 0.18);
+  --cat-violet-fg: #c4b3ea;
+
+  /* Hero band fallback (Player Profile, no club colour) */
+  --band-none: #46536a;
 }
 
 @layer base {

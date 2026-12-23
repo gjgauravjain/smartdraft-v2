@@ -13,7 +13,6 @@ import {
   getPlayerContractListApiUrl,
   getPlayerDetailsApiUrl,
   getPlayerElegibilityListApiUrl,
-  getPlayerManagerListApiUrl,
   getPlayerRankingsApiUrl,
   getPlayerStatsSeasonApiUrl,
   getPlayerStatsSummaryApiUrl,
@@ -37,7 +36,6 @@ import {
   transformPlayerContracts,
   transformPlayerEligibilityRows,
   transformPlayerForms,
-  transformPlayerManager,
   transformPlayerProfile,
   transformPlayerRankings,
   transformPlayerStatsSeason,
@@ -169,26 +167,6 @@ export const useGetPlayerAccolades = (
         getPlayerAccoladeListApiUrl(orgId, playerId),
       );
       return transformPlayerAccolades(data);
-    },
-    enabled: !!accessToken && !!orgId && !!playerId && enabled,
-    retry: 0,
-  });
-};
-
-export const useGetPlayerManager = (
-  orgId: string,
-  playerId: string,
-  enabled = true,
-) => {
-  const { accessToken } = useAuth();
-
-  return useQuery({
-    queryKey: ["playerManager", orgId, playerId],
-    queryFn: async () => {
-      const { data } = await apiClient.get(
-        getPlayerManagerListApiUrl(orgId, playerId),
-      );
-      return transformPlayerManager(data);
     },
     enabled: !!accessToken && !!orgId && !!playerId && enabled,
     retry: 0,

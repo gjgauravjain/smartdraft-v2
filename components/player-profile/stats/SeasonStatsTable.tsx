@@ -8,12 +8,12 @@ type SeasonStatsTableProps = {
   columns: StatPresetField[];
 };
 
-export function SeasonStatsTable({
+export const SeasonStatsTable = ({
   orgId,
   playerId,
   seasons,
   columns,
-}: SeasonStatsTableProps) {
+}: SeasonStatsTableProps) => {
   if (!seasons.length) {
     return (
       <p className="text-[12.5px] text-muted-foreground">No match stats</p>
@@ -53,4 +53,4 @@ export function SeasonStatsTable({
       </table>
     </div>
   );
-}
+};

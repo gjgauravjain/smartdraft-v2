@@ -9,7 +9,7 @@ type PlayerPickerProps = {
   onSelect: (playerId: string) => void;
 };
 
-export function PlayerPicker({ orgId, playerId, onSelect }: PlayerPickerProps) {
+export const PlayerPicker = ({ orgId, playerId, onSelect }: PlayerPickerProps) => {
   const { data: players = [], isLoading } = useGetPlayersLookup({
     orgId,
     loadAll: true,
@@ -33,4 +33,4 @@ export function PlayerPicker({ orgId, playerId, onSelect }: PlayerPickerProps) {
       triggerClassName="max-w-72"
     />
   );
-}
+};

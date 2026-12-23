@@ -14,13 +14,13 @@ type UseEditPlayerDialogWizardArgs = {
   profile: PlayerProfileType;
 };
 
-export function useEditPlayerDialogWizard({
+export const useEditPlayerDialogWizard = ({
   orgId,
   playerId,
   open,
   onClose,
   profile,
-}: UseEditPlayerDialogWizardArgs) {
+}: UseEditPlayerDialogWizardArgs) => {
   const updateProfile = useUpdatePlayerProfile(orgId, playerId);
 
   const form = useForm<EditPlayerSchema>({
@@ -33,7 +33,7 @@ export function useEditPlayerDialogWizard({
     form.reset(toFormValues(profile));
   }, [open, profile]);
 
-  function handleSubmit(values: EditPlayerSchema) {
+  const handleSubmit = (values: EditPlayerSchema) => {
     updateProfile.mutate(values, {
       onSuccess: () => {
         toast.success("Player updated");
@@ -46,12 +46,12 @@ export function useEditPlayerDialogWizard({
         toast.error(message);
       },
     });
-  }
+  };
 
-  function handleCancel() {
+  const handleCancel = () => {
     form.reset(toFormValues(profile));
     onClose();
-  }
+  };
 
   return {
     form,
@@ -59,9 +59,9 @@ export function useEditPlayerDialogWizard({
     handleCancel,
     isSubmitting: updateProfile.isPending,
   };
-}
+};
 
-function toFormValues(profile: PlayerProfileType): EditPlayerSchema {
+const toFormValues = (profile: PlayerProfileType): EditPlayerSchema => {
   return {
     firstName: profile.firstName,
     preferredFirstName: profile.preferredFirstName ?? "",
@@ -76,4 +76,4 @@ function toFormValues(profile: PlayerProfileType): EditPlayerSchema {
     juniorTeam: profile.juniorTeam ?? "",
     externalId: profile.externalId ?? "",
   };
-}
+};

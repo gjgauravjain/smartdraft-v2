@@ -20,7 +20,7 @@ type AwardsTabProps = {
   canChange: boolean;
 };
 
-export function AwardsTab({ orgId, playerId, canChange }: AwardsTabProps) {
+export const AwardsTab = ({ orgId, playerId, canChange }: AwardsTabProps) => {
   const { data: accolades, isLoading, isError, refetch } = useGetPlayerAccolades(
     orgId,
     playerId,
@@ -34,6 +34,11 @@ export function AwardsTab({ orgId, playerId, canChange }: AwardsTabProps) {
   const bySeasonDesc = useMemo(
     () => [...(accolades ?? [])].sort((a, b) => b.season.localeCompare(a.season)),
     [accolades],
+  );
+
+  const seasons = useMemo(
+    () => [...new Set(bySeasonDesc.map((award) => award.season))],
+    [bySeasonDesc],
   );
 
   if (isLoading) {
@@ -56,8 +61,9 @@ export function AwardsTab({ orgId, playerId, canChange }: AwardsTabProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="mb-2.5 flex items-center gap-2">
+        <span className="flex-1" />
         {canChange && (
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" /> Add award
@@ -70,40 +76,61 @@ export function AwardsTab({ orgId, playerId, canChange }: AwardsTabProps) {
           No awards
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {bySeasonDesc.map((award) => (
+        <div>
+          {seasons.map((season, index) => (
             <div
-              key={award.id}
-              className="flex items-center justify-between rounded-xl border border-border bg-card p-3.5"
+              key={season}
+              className="grid grid-cols-[48px_12px_minmax(0,1fr)] gap-x-3 pb-4 last:pb-0"
             >
-              <div>
-                <p className="text-[13px] font-semibold text-foreground">
-                  {award.accoladeName}
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  {award.season}
-                  {award.accoladeCategory ? ` · ${award.accoladeCategory}` : ""}
-                </p>
+              <div className="pt-px text-[13px] font-semibold text-foreground">
+                {season}
               </div>
-              {canChange && (
-                <div className="flex gap-1.5">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setEditing(award)}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-destructive"
-                    onClick={() => setDeleting(award)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
+              <div className="relative">
+                <span className="absolute left-1/2 top-[5px] h-2 w-2 -translate-x-1/2 rounded-full bg-muted-foreground" />
+                {index < seasons.length - 1 && (
+                  <span className="absolute left-1/2 top-0 bottom-[-16px] w-px -translate-x-1/2 bg-border" />
+                )}
+              </div>
+              <div>
+                {bySeasonDesc
+                  .filter((award) => award.season === season)
+                  .map((award) => (
+                    <div
+                      key={award.id}
+                      className="flex items-center gap-2 py-px pb-1.5 last:pb-0"
+                    >
+                      <div className="flex min-w-0 flex-1 flex-wrap gap-x-2.5 gap-y-0 text-[13px]">
+                        <span className="font-semibold text-foreground">
+                          {award.accoladeName}
+                        </span>
+                        {award.accoladeCategory && (
+                          <span className="text-muted-foreground">
+                            {award.accoladeCategory}
+                          </span>
+                        )}
+                      </div>
+                      {canChange && (
+                        <div className="flex shrink-0 gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => setEditing(award)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="text-destructive"
+                            onClick={() => setDeleting(award)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
             </div>
           ))}
         </div>
@@ -130,4 +157,4 @@ export function AwardsTab({ orgId, playerId, canChange }: AwardsTabProps) {
       />
     </div>
   );
-}
+};

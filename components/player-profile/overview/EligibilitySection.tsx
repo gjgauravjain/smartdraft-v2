@@ -18,13 +18,13 @@ type EligibilitySectionProps = {
   canChange: boolean;
 };
 
-export function EligibilitySection({
+export const EligibilitySection = ({
   orgId,
   playerId,
   rows,
   isLoading,
   canChange,
-}: EligibilitySectionProps) {
+}: EligibilitySectionProps) => {
   const deleteEligibility = useDeleteEligibility(orgId, playerId);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<PlayerEligibilityRowType | null>(null);
@@ -49,41 +49,47 @@ export function EligibilitySection({
       emptyLabel="No eligibility on file"
       action={
         canChange && (
-          <Button size="icon" variant="ghost" onClick={() => setFormOpen(true)}>
-            <Plus className="h-3.5 w-3.5" />
+          <Button size="sm" variant="outline" onClick={() => setFormOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> Add eligibility
           </Button>
         )
       }
     >
-      <div className="flex flex-col gap-1.5 text-[12.5px]">
+      <div className="flex flex-col">
         {rows.map((row) => (
-          <div key={row.id} className="flex items-center justify-between gap-2">
-            <span className="text-foreground">{row.label}</span>
-            <div className="flex items-center gap-2">
-              {row.teamShortName && (
-                <span className="text-muted-foreground">{row.teamShortName}</span>
-              )}
-              {canChange && (
-                <div className="flex gap-0.5">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-6 w-6"
-                    onClick={() => setEditing(row)}
-                  >
-                    <Pencil className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-6 w-6 text-destructive"
-                    onClick={() => setDeleting(row)}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </div>
-              )}
-            </div>
+          <div
+            key={row.id}
+            className="flex min-h-9 items-center gap-2 border-b border-border py-1.5 last:border-0"
+          >
+            <span className="text-[13px] font-semibold text-foreground">
+              {row.label}
+            </span>
+            {row.teamShortName && (
+              <span className="text-[12.5px] text-muted-foreground">
+                {row.teamShortName}
+              </span>
+            )}
+            <span className="flex-1" />
+            {canChange && (
+              <div className="flex gap-0.5">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-6"
+                  onClick={() => setEditing(row)}
+                >
+                  <Pencil className="h-3 w-3" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-6 text-destructive"
+                  onClick={() => setDeleting(row)}
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -109,4 +115,4 @@ export function EligibilitySection({
       />
     </OverviewSectionCard>
   );
-}
+};

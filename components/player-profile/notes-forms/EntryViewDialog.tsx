@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDangerDialog } from "@/components/common/ConfirmDangerDialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { getTemplateLabel } from "./util";
 
 type EntryViewDialogProps = {
   orgId: string;
@@ -17,14 +18,14 @@ type EntryViewDialogProps = {
   onEdit: (entry: PlayerFormEntryType) => void;
 };
 
-export function EntryViewDialog({
+export const EntryViewDialog = ({
   orgId,
   playerId,
   entry,
   canChange,
   onClose,
   onEdit,
-}: EntryViewDialogProps) {
+}: EntryViewDialogProps) => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const deleteEntry = useDeleteFormEntry(orgId, playerId);
 
@@ -47,7 +48,7 @@ export function EntryViewDialog({
           {entry && (
             <>
               <DialogHeader>
-                <DialogTitle>{entry.name}</DialogTitle>
+                <DialogTitle>{getTemplateLabel(entry.name)}</DialogTitle>
               </DialogHeader>
               <p className="text-[11.5px] text-muted-foreground">
                 {entry.createdAt} · {entry.createdBy}
@@ -92,4 +93,4 @@ export function EntryViewDialog({
       />
     </>
   );
-}
+};

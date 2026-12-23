@@ -21,13 +21,13 @@ type AccoladeFormDialogProps = {
   accolade: PlayerAccoladeType | null;
 };
 
-export function AccoladeFormDialog({
+export const AccoladeFormDialog = ({
   orgId,
   playerId,
   open,
   onClose,
   accolade,
-}: AccoladeFormDialogProps) {
+}: AccoladeFormDialogProps) => {
   const { form, handleSubmit, handleCancel, isSubmitting } =
     useAccoladeFormDialogWizard({ orgId, playerId, open, onClose, accolade });
 
@@ -76,4 +76,4 @@ export function AccoladeFormDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

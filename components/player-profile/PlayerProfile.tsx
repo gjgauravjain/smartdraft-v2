@@ -53,7 +53,11 @@ export function PlayerProfile() {
             <Pencil className="h-4 w-4" /> Edit player
           </Button>
         )}
-        <PlayerPicker orgId={orgId} playerId={playerId} onSelect={setPlayerId} />
+        <PlayerPicker
+          orgId={orgId}
+          playerId={playerId}
+          onSelect={setPlayerId}
+        />
       </div>
 
       {!playerId && (
@@ -163,4 +167,3 @@ export function PlayerProfile() {
     </div>
   );
 }
-

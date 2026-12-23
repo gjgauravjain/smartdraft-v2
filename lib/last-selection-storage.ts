@@ -1,4 +1,4 @@
-const STORAGE_KEY_PREFIX = "gtx-last-selection";
+const STORAGE_KEY_PREFIX = "smart-draft-last-selection";
 
 type LastSelection = {
   organisationId: string;

@@ -193,5 +193,6 @@ export const transformPlayerLookup = (data: any): PlayerLookupType[] => {
       item?.team_id === null || item?.team_id === undefined
         ? null
         : String(item.team_id),
+    teamShortName: item?.team_short_name ?? null,
   }));
 };

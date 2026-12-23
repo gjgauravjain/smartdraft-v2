@@ -460,6 +460,22 @@ export const getTimelineEntryApiUrl = (orgId: string, playerId: string) =>
 export const getPlayerDetailsApiUrl = (orgId: string, playerId: string) =>
   `api/v1/organisations/${orgId}/players/${playerId}/fetch/`;
 
+export const getPlayerStatsSummaryApiUrl = (orgId: string, playerId: string) =>
+  `api/v1/organisations/${orgId}/players/${playerId}/stats/summary/`;
+
+export const getPlayerStatsSeasonApiUrl = (
+  orgId: string,
+  playerId: string,
+  season: string,
+) =>
+  `api/v1/organisations/${orgId}/players/${playerId}/stats/seasons/${season}/`;
+
+export const getStatsPresetsApiUrl = (orgId: string) =>
+  `api/v1/organisations/${orgId}/stats/presets/`;
+
+export const getPlayerRankingsApiUrl = (orgId: string, playerId: string) =>
+  `api/v1/organisations/${orgId}/players/${playerId}/rankings/`;
+
 export const getTimelineEntryFieldApiUrl = () => `api/v1/forms/`;
 export const createFormPlayerTimelineApiUrl = (
   orgId: string,
@@ -479,6 +495,9 @@ export const fetchPlayerStateApiUrl = () =>
 
 export const fetchCategoryContractTypeApiUrl = () =>
   `api/v1/roster-allocations-types/fetch/`;
+
+export const getRosterAllocationEndReasonsApiUrl = () =>
+  `/api/v1/roster-allocations-end-reasons/fetch/`;
 
 export const fetchClubSummaryApiUrl = (orgId: string, teamId: string) =>
   `api/v1/organisations/${orgId}/teams/${teamId}/roster-allocations-year/fetch/`;

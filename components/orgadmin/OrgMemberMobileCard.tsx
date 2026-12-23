@@ -14,6 +14,7 @@ type OrgMemberMobileCardProps = {
   orgName: string;
   isOwnRow: boolean;
   isUpdating: boolean;
+  canManage: boolean;
   onMakeAdmin: (member: OrgMemberType) => void;
   onRevokeAdmin: (member: OrgMemberType) => void;
   onRemove: (member: OrgMemberType) => void;
@@ -24,6 +25,7 @@ export const OrgMemberMobileCard = ({
   orgName,
   isOwnRow,
   isUpdating,
+  canManage,
   onMakeAdmin,
   onRevokeAdmin,
   onRemove,
@@ -55,6 +57,7 @@ export const OrgMemberMobileCard = ({
           orgName={orgName}
           isOwnRow={isOwnRow}
           isUpdating={isUpdating}
+          canManage={canManage}
           onMakeAdmin={onMakeAdmin}
           onRevokeAdmin={onRevokeAdmin}
           onRemove={onRemove}

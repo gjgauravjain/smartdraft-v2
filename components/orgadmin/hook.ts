@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import {
   useGetOrgMembers,
   useRemoveOrgMember,
@@ -9,12 +8,8 @@ import {
 } from "@/app/api/react-query/org-admin";
 import { useGetTeams } from "@/app/api/react-query/common";
 import { OrgMemberType } from "@/app/api/type/org-admin";
-import { routeUrl } from "@/lib/route-url";
-import {
-  getOrganisationTitle,
-  isOrgAdminForOrg,
-  resolveOrganisationId,
-} from "@/lib/org-admin";
+import { getOrganisationTitle, resolveOrganisationId } from "@/lib/org-admin";
+import { useCapabilities } from "@/lib/capabilities";
 import { useStore } from "@/store/useStore";
 import { toast } from "sonner";
 import {
@@ -27,12 +22,13 @@ import {
 } from "./util";
 
 export const useOrgAdmin = () => {
-  const router = useRouter();
   const { user, currentOrganisation } = useStore();
+  const { canSee, canChange } = useCapabilities();
   const organisations = user?.organisations ?? [];
   const orgId = resolveOrganisationId(currentOrganisation, organisations);
   const orgName = getOrganisationTitle(organisations, orgId);
-  const isOrgAdmin = isOrgAdminForOrg(user, orgId);
+  const canSeeMembers = canSee("members");
+  const canManageMembers = canChange("members");
 
   const [filters, setFilters] =
     useState<OrgAdminFilterState>(defaultOrgAdminFilters);
@@ -42,18 +38,12 @@ export const useOrgAdmin = () => {
     isLoading,
     error,
     refetch,
-  } = useGetOrgMembers(orgId, isOrgAdmin);
+  } = useGetOrgMembers(orgId, canSeeMembers);
   const { data: teams = [] } = useGetTeams();
   const { mutate: updateRoles, isPending: isUpdatingRoles } =
     useUpdateOrgMemberRoles();
   const { mutate: removeMember, isPending: isRemovingMember } =
     useRemoveOrgMember();
-
-  useEffect(() => {
-    if (user && orgId && !isOrgAdmin) {
-      router.replace(routeUrl.home);
-    }
-  }, [user, orgId, isOrgAdmin, router]);
 
   const filteredMembers = useMemo(
     () => filterOrgMembers(members, filters),
@@ -122,7 +112,7 @@ export const useOrgAdmin = () => {
     stats,
     isLoading,
     error,
-    isOrgAdmin,
+    canManageMembers,
     isUpdating: isUpdatingRoles || isRemovingMember,
     currentUserId: user?.id,
     refetch,

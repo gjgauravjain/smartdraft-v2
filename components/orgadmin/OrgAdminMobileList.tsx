@@ -6,6 +6,7 @@ type OrgAdminMobileListProps = {
   orgName: string;
   currentUserId?: number;
   isUpdating: boolean;
+  canManage: boolean;
   onMakeAdmin: (member: OrgMemberType) => void;
   onRevokeAdmin: (member: OrgMemberType) => void;
   onRemove: (member: OrgMemberType) => void;
@@ -24,6 +25,7 @@ export const OrgAdminMobileList = ({
   orgName,
   currentUserId,
   isUpdating,
+  canManage,
   onMakeAdmin,
   onRevokeAdmin,
   onRemove,
@@ -41,6 +43,7 @@ export const OrgAdminMobileList = ({
           orgName={orgName}
           isOwnRow={member.userId === currentUserId}
           isUpdating={isUpdating}
+          canManage={canManage}
           onMakeAdmin={onMakeAdmin}
           onRevokeAdmin={onRevokeAdmin}
           onRemove={onRemove}

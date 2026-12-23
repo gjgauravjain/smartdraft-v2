@@ -24,7 +24,7 @@ const OrgAdmin = () => {
     stats,
     isLoading,
     error,
-    isOrgAdmin,
+    canManageMembers,
     isUpdating,
     currentUserId,
     refetch,
@@ -35,10 +35,6 @@ const OrgAdmin = () => {
     handleRevokeAdmin,
     handleRemove,
   } = useOrgAdmin();
-
-  if (!isOrgAdmin) {
-    return null;
-  }
 
   if (isMobile) {
     if (isLoading) {
@@ -84,6 +80,7 @@ const OrgAdmin = () => {
               orgName={orgName}
               currentUserId={currentUserId}
               isUpdating={isUpdating}
+              canManage={canManageMembers}
               onMakeAdmin={handleMakeAdmin}
               onRevokeAdmin={handleRevokeAdmin}
               onRemove={handleRemove}
@@ -149,6 +146,7 @@ const OrgAdmin = () => {
           teams={teams}
           currentUserId={currentUserId}
           isUpdating={isUpdating}
+          canManage={canManageMembers}
           onMakeAdmin={handleMakeAdmin}
           onRevokeAdmin={handleRevokeAdmin}
           onRemove={handleRemove}

@@ -16,6 +16,7 @@ type OrgAdminTableProps = {
   teams: TeamType[];
   currentUserId?: number;
   isUpdating: boolean;
+  canManage: boolean;
   onMakeAdmin: (member: OrgMemberType) => void;
   onRevokeAdmin: (member: OrgMemberType) => void;
   onRemove: (member: OrgMemberType) => void;
@@ -31,6 +32,7 @@ export const OrgAdminTable = ({
   teams,
   currentUserId,
   isUpdating,
+  canManage,
   onMakeAdmin,
   onRevokeAdmin,
   onRemove,
@@ -97,6 +99,7 @@ export const OrgAdminTable = ({
                     orgName={orgName}
                     isOwnRow={member.userId === currentUserId}
                     isUpdating={isUpdating}
+                    canManage={canManage}
                     onMakeAdmin={onMakeAdmin}
                     onRevokeAdmin={onRevokeAdmin}
                     onRemove={onRemove}

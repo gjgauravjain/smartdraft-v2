@@ -10,6 +10,12 @@ import { ErrorState } from "@/components/common/ErrorState";
 import SdTable, { SdColumnDef } from "@/components/common/SdTable";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -48,7 +54,7 @@ export const NotesFormsTab = ({
   const { data: templates = [] } = useGetFormTemplates(canSee);
   const [viewEntry, setViewEntry] = useState<PlayerFormEntryType | null>(null);
   const [formEntry, setFormEntry] = useState<PlayerFormEntryType | null>(null);
-  const [isAdding, setIsAdding] = useState(false);
+  const [newTemplateName, setNewTemplateName] = useState<string | null>(null);
   const [templateFilter, setTemplateFilter] = useState(ALL_TEMPLATES);
 
   const rows = useMemo(() => {
@@ -126,9 +132,23 @@ export const NotesFormsTab = ({
         </Select>
         <span className="flex-1" />
         {canChange && (
-          <Button size="sm" onClick={() => setIsAdding(true)}>
-            <Plus className="h-4 w-4" /> New entry
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm">
+                <Plus className="h-4 w-4" /> New entry
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {templates.map((template) => (
+                <DropdownMenuItem
+                  key={template.name}
+                  onClick={() => setNewTemplateName(template.name)}
+                >
+                  {getTemplateLabel(template.name)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
@@ -161,10 +181,11 @@ export const NotesFormsTab = ({
       <EntryFormDialog
         orgId={orgId}
         playerId={playerId}
-        open={isAdding || !!formEntry}
+        open={!!newTemplateName || !!formEntry}
         entry={formEntry}
+        templateName={newTemplateName}
         onClose={() => {
-          setIsAdding(false);
+          setNewTemplateName(null);
           setFormEntry(null);
         }}
       />

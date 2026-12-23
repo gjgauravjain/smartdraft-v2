@@ -2,7 +2,6 @@
 
 import { Controller } from "react-hook-form";
 import { PlayerFormEntryType } from "@/app/api/type/player-profile";
-import { FormSelectField } from "@/components/common/fields/FormSelectField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +13,7 @@ import {
 import { Form } from "@/components/ui/form";
 import { EntryFieldInput } from "./EntryFieldInput";
 import { useEntryFormDialogWizard } from "./useEntryFormDialogWizard";
+import { getTemplateLabel } from "./util";
 
 type EntryFormDialogProps = {
   orgId: string;
@@ -21,6 +21,17 @@ type EntryFormDialogProps = {
   open: boolean;
   onClose: () => void;
   entry: PlayerFormEntryType | null;
+  templateName: string | null;
+};
+
+const getDialogTitle = (
+  entry: PlayerFormEntryType | null,
+  templateName: string | null,
+): string => {
+  const name = entry?.name ?? templateName;
+  if (!name) return "New entry";
+  const label = getTemplateLabel(name).toLowerCase();
+  return entry ? `Edit ${label}` : `New ${label}`;
 };
 
 export const EntryFormDialog = ({
@@ -29,36 +40,27 @@ export const EntryFormDialog = ({
   open,
   onClose,
   entry,
+  templateName,
 }: EntryFormDialogProps) => {
-  const {
-    form,
-    template,
-    templateOptions,
-    templateNameField,
-    handleSubmit,
-    handleCancel,
-    isSubmitting,
-  } = useEntryFormDialogWizard({ orgId, playerId, open, onClose, entry });
+  const { form, template, handleSubmit, handleCancel, isSubmitting } =
+    useEntryFormDialogWizard({
+      orgId,
+      playerId,
+      open,
+      onClose,
+      entry,
+      templateName,
+    });
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && handleCancel()}>
       <DialogContent className="w-[480px] max-w-[calc(100vw-2rem)]">
         <DialogHeader>
-          <DialogTitle>{entry ? "Edit entry" : "New entry"}</DialogTitle>
+          <DialogTitle>{getDialogTitle(entry, templateName)}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 py-2">
-            {!entry && (
-              <FormSelectField
-                control={form.control}
-                name={templateNameField}
-                label="Form"
-                options={templateOptions}
-                placeholder="Choose a form"
-              />
-            )}
-
             {template?.fields.map((field) => (
               <Controller
                 key={field.fieldId}

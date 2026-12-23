@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -11,9 +11,6 @@ import {
   useGetFormTemplates,
   useUpdateFormEntry,
 } from "@/app/api/react-query/player-profile";
-import { getTemplateLabel } from "./util";
-
-const TEMPLATE_NAME_FIELD = "__templateName";
 
 type EntryFormValues = Record<string, string>;
 
@@ -23,6 +20,7 @@ type UseEntryFormDialogWizardArgs = {
   open: boolean;
   onClose: () => void;
   entry: PlayerFormEntryType | null;
+  templateName: string | null;
 };
 
 export const useEntryFormDialogWizard = ({
@@ -31,30 +29,23 @@ export const useEntryFormDialogWizard = ({
   open,
   onClose,
   entry,
+  templateName,
 }: UseEntryFormDialogWizardArgs) => {
   const templatesQuery = useGetFormTemplates(open);
   const createEntry = useCreateFormEntry(orgId, playerId);
   const updateEntry = useUpdateFormEntry(orgId, playerId);
 
   const templates = templatesQuery.data ?? [];
-
-  const form = useForm<EntryFormValues>({
-    defaultValues: { [TEMPLATE_NAME_FIELD]: entry?.name ?? "" },
-  });
-
-  const templateName = form.watch(TEMPLATE_NAME_FIELD);
+  const activeTemplateName = entry?.name ?? templateName;
   const template: FormTemplateType | undefined = templates.find(
-    (item) => item.name === templateName,
+    (item) => item.name === activeTemplateName,
   );
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset({ [TEMPLATE_NAME_FIELD]: entry?.name ?? "" });
-  }, [open, entry]);
+  const form = useForm<EntryFormValues>({ defaultValues: {} });
 
   useEffect(() => {
-    if (!template) return;
-    const next: EntryFormValues = { [TEMPLATE_NAME_FIELD]: template.name };
+    if (!open || !template) return;
+    const next: EntryFormValues = {};
     template.fields.forEach((field) => {
       const existing = entry?.fields.find(
         (item) => item.fieldName === field.fieldId,
@@ -62,13 +53,10 @@ export const useEntryFormDialogWizard = ({
       next[field.fieldId] = existing?.value != null ? String(existing.value) : "";
     });
     form.reset(next);
-  }, [template, entry]);
+  }, [open, template, entry]);
 
   const handleSubmit = (values: EntryFormValues) => {
-    if (!template) {
-      form.setError(TEMPLATE_NAME_FIELD, { message: "Choose a form." });
-      return;
-    }
+    if (!template) return;
 
     let hasError = false;
     template.fields.forEach((field) => {
@@ -102,24 +90,13 @@ export const useEntryFormDialogWizard = ({
   };
 
   const handleCancel = () => {
-    form.reset({ [TEMPLATE_NAME_FIELD]: entry?.name ?? "" });
+    form.reset({});
     onClose();
   };
-
-  const templateOptions = useMemo(
-    () =>
-      templates.map((item) => ({
-        label: getTemplateLabel(item.name),
-        value: item.name,
-      })),
-    [templates],
-  );
 
   return {
     form,
     template,
-    templateOptions,
-    templateNameField: TEMPLATE_NAME_FIELD,
     handleSubmit: form.handleSubmit(handleSubmit),
     handleCancel,
     isSubmitting: createEntry.isPending || updateEntry.isPending,

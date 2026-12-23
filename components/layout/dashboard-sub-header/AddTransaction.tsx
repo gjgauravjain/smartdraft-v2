@@ -1,6 +1,6 @@
 "use client";
 
-import { getTransactionMenuOptions } from "./util";
+import { TRANSACTION_MENU_OPTIONS } from "./util";
 import {
   Popover,
   PopoverContent,
@@ -13,7 +13,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/components/common/BottomSheet";
 import { BottomSheetOption } from "@/components/common/BottomSheetOption";
-import { useAuth } from "@/store/useStore";
+import { useCapabilities } from "@/lib/capabilities";
 
 type AddTransactionProps = {
   menuOpen: boolean;
@@ -27,8 +27,12 @@ const AddTransaction = ({
   handleMenuSelect,
 }: AddTransactionProps) => {
   const isMobile = useIsMobile();
-  const { user } = useAuth();
-  const transactionMenuOptions = getTransactionMenuOptions(user);
+  const { canChange } = useCapabilities();
+  const transactionMenuOptions = TRANSACTION_MENU_OPTIONS;
+
+  if (!canChange("draft")) {
+    return null;
+  }
 
   const triggerButton = (
     <Button

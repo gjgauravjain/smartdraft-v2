@@ -1,4 +1,5 @@
 import { SD_ICON_COMPONENTS } from "@/components/common/icons";
+import { CapabilityAreaName } from "@/app/api/type/capabilities";
 import { routeUrl } from "./route-url";
 
 export interface SubMenuItem {
@@ -8,6 +9,7 @@ export interface SubMenuItem {
   icon: React.ElementType;
   url: string;
   badge?: string;
+  area?: CapabilityAreaName;
 }
 
 export interface MenuSection {
@@ -45,6 +47,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.dhome,
           url: routeUrl.draftSummary,
+          area: "draft",
         },
         {
           id: "draft_pick",
@@ -52,6 +55,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.picks,
           url: routeUrl.draftPick,
+          area: "draft",
         },
         {
           id: "scenario_planner",
@@ -59,6 +63,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.scenario,
           url: routeUrl.scenarioPlanning,
+          area: "draft",
         },
         {
           id: "trade_offers",
@@ -66,6 +71,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.trade,
           url: routeUrl.tradeOffer,
+          area: "draft",
         },
         {
           id: "project_list",
@@ -73,6 +79,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.list,
           url: routeUrl.projectList,
+          area: "draft",
         },
       ],
     },
@@ -86,6 +93,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.player,
           url: routeUrl.playerProfile,
+          area: "players",
         },
         {
           id: "player_ranking",
@@ -93,6 +101,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.order,
           url: routeUrl.playerRanking,
+          area: "talent_order",
         },
         {
           id: "notes_and_forms",
@@ -100,6 +109,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.notes,
           url: routeUrl.notesAndForms,
+          area: "notes_forms",
         },
         {
           id: "player_database",
@@ -107,6 +117,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.database,
           url: routeUrl.playerDatabase,
+          area: "players",
         },
       ],
     },
@@ -120,6 +131,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.list,
           url: routeUrl.smartList,
+          area: "list_management",
         },
         {
           id: "list_projection",
@@ -127,6 +139,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.projection,
           url: routeUrl.listProjection,
+          area: "list_management",
         },
         {
           id: "heads_of_agreement",
@@ -134,6 +147,7 @@ export function getSideMenuOptions(
           toShow: true,
           icon: SD_ICON_COMPONENTS.contracts,
           url: routeUrl.headsOfAgreement,
+          area: "list_management",
         },
       ],
     },

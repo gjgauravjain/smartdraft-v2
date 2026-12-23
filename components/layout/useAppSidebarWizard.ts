@@ -7,7 +7,7 @@ import {
   getOrgAdminMenuItem,
   getSuperadminMenuOptions,
 } from "@/lib/sidebar-config";
-import { isOrgAdminForOrg, resolveOrganisationId } from "@/lib/org-admin";
+import { useCapabilities } from "@/lib/capabilities";
 import { useStore } from "@/store/useStore";
 import { useGetTeams } from "@/app/api/react-query/common";
 
@@ -22,6 +22,7 @@ export function useAppSidebarWizard() {
     setCurrentOrganisation,
   } = useStore();
   const { user } = useStore();
+  const { canSee, isSuperAdmin } = useCapabilities();
 
   const sidebarBadges = useMemo<Record<string, string>>(
     () => ({
@@ -50,26 +51,21 @@ export function useAppSidebarWizard() {
       getSideMenuOptions(sidebarBadges)
         .map((section) => ({
           ...section,
-          subMenu: section.subMenu.filter((item) => item.toShow === true),
+          subMenu: section.subMenu.filter((item) =>
+            item.area ? canSee(item.area) : item.toShow === true,
+          ),
         }))
         .filter((section) => !section.hide && section.subMenu.length > 0),
-    [sidebarBadges],
+    [sidebarBadges, canSee],
   );
 
   const orgAdminItem = useMemo(() => getOrgAdminMenuItem(), []);
 
-  const showOrgAdmin = useMemo(() => {
-    const orgId = resolveOrganisationId(
-      currentOrganisation,
-      user?.organisations ?? [],
-    );
-
-    return isOrgAdminForOrg(user, orgId);
-  }, [currentOrganisation, user]);
+  const showOrgAdmin = useMemo(() => canSee("members"), [canSee]);
 
   const superadminItems = useMemo(
-    () => getSuperadminMenuOptions(!!user?.isSuperuser),
-    [user?.isSuperuser],
+    () => getSuperadminMenuOptions(isSuperAdmin),
+    [isSuperAdmin],
   );
 
   const isActiveLink = (url: string) => {

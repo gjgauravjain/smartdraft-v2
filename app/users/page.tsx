@@ -4,7 +4,7 @@ import React from "react";
 
 const UsersPage = () => {
   return (
-    <PrivateRoute>
+    <PrivateRoute requireSuperAdmin>
       <UsersList />
     </PrivateRoute>
   );

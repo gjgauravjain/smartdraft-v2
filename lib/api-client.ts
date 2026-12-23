@@ -1,6 +1,8 @@
 import axios from "axios";
 import { BASE_URL } from "./api-constant";
 import { toast } from "sonner";
+import { getQueryClient } from "@/app/provider";
+import { CAPABILITIES_QUERY_KEY } from "@/app/api/react-query/capabilities";
 
 const AUTH_TOKEN_KEY = "authToken";
 
@@ -66,10 +68,15 @@ if (typeof window !== "undefined") {
       return response;
     },
     async (error) => {
-      if (
-        (error.response?.status === 401 || error.response?.status === 403) &&
-        !isAuthErrorHandled
-      ) {
+      if (error.response?.status === 403) {
+        toast.error("You don't have access to do that.");
+        getQueryClient().invalidateQueries({
+          queryKey: [CAPABILITIES_QUERY_KEY],
+        });
+        return Promise.reject(error);
+      }
+
+      if (error.response?.status === 401 && !isAuthErrorHandled) {
         isAuthErrorHandled = true;
         toast.error("Session expired. Please log in again.");
         try {

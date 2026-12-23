@@ -1,6 +1,24 @@
 import type { CSSProperties } from "react";
+import * as yup from "yup";
 import { PlayerProfileType } from "@/app/api/type/player-profile";
 import { PlayerProfileTabDef } from "./type";
+
+export const editPlayerSchema = yup.object({
+  firstName: yup.string().required("First name is required"),
+  preferredFirstName: yup.string().default(""),
+  lastName: yup.string().required("Last name is required"),
+  preferredLastName: yup.string().default(""),
+  dateOfBirth: yup.string().default(""),
+  height: yup.string().default(""),
+  position: yup.string().default(""),
+  secondaryPosition: yup.string().default(""),
+  state: yup.string().default(""),
+  preferredFoot: yup.string().default(""),
+  juniorTeam: yup.string().default(""),
+  externalId: yup.string().default(""),
+});
+
+export type EditPlayerSchema = yup.InferType<typeof editPlayerSchema>;
 
 export const PLAYER_PROFILE_TABS: PlayerProfileTabDef[] = [
   { id: "overview", label: "Overview" },

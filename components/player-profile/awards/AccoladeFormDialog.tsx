@@ -1,6 +1,7 @@
 "use client";
 
 import { PlayerAccoladeType } from "@/app/api/type/player-profile";
+import { FormSelectField } from "@/components/common/fields/FormSelectField";
 import { FormTextField } from "@/components/common/fields/FormTextfield";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +12,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
+import {
+  ACCOLADE_CATEGORY_OPTIONS,
+  getAccoladeNameOptions,
+} from "@/lib/options";
 import { useAccoladeFormDialogWizard } from "./useAccoladeFormDialogWizard";
 
 type AccoladeFormDialogProps = {
@@ -31,6 +36,9 @@ export const AccoladeFormDialog = ({
   const { form, handleSubmit, handleCancel, isSubmitting } =
     useAccoladeFormDialogWizard({ orgId, playerId, open, onClose, accolade });
 
+  const accoladeCategory = form.watch("accoladeCategory");
+  const accoladeNameOptions = getAccoladeNameOptions(accoladeCategory);
+
   return (
     <Dialog open={open} onOpenChange={(next) => !next && handleCancel()}>
       <DialogContent className="w-[420px] max-w-[calc(100vw-2rem)]">
@@ -46,19 +54,25 @@ export const AccoladeFormDialog = ({
               label="Season"
               required
             />
-            <FormTextField
+            <FormSelectField
               control={form.control}
               name="accoladeCategory"
               label="Category"
+              options={ACCOLADE_CATEGORY_OPTIONS}
+              placeholder="Select a category"
+              required
             />
-            <FormTextField
+            <FormSelectField
               control={form.control}
               name="accoladeName"
               label="Award"
+              options={accoladeNameOptions}
+              placeholder="Select an award"
+              disabled={!accoladeCategory}
               required
             />
 
-            <DialogFooter>
+            <div className="flex gap-1.5 justify-end">
               <Button
                 type="button"
                 variant="outline"
@@ -68,9 +82,9 @@ export const AccoladeFormDialog = ({
                 Cancel
               </Button>
               <Button type="submit" isLoading={isSubmitting}>
-                Save
+                Save award
               </Button>
-            </DialogFooter>
+            </div>
           </form>
         </Form>
       </DialogContent>

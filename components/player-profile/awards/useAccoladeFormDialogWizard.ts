@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "sonner";
@@ -36,6 +36,16 @@ export const useAccoladeFormDialogWizard = ({
     if (!open) return;
     form.reset(toFormValues(accolade));
   }, [open, accolade]);
+
+  const accoladeCategory = form.watch("accoladeCategory");
+  const previousCategory = useRef(accoladeCategory);
+
+  useEffect(() => {
+    if (previousCategory.current !== accoladeCategory) {
+      form.setValue("accoladeName", "");
+    }
+    previousCategory.current = accoladeCategory;
+  }, [accoladeCategory]);
 
   const handleSubmit = (values: AccoladeSchema) => {
     const mutation = accolade

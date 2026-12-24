@@ -1,6 +1,7 @@
 "use client";
 
 import { PlayerProfileType } from "@/app/api/type/player-profile";
+import { FormDateField } from "@/components/common/fields/FormDateField";
 import { FormTextField } from "@/components/common/fields/FormTextfield";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,11 +64,10 @@ export const EditPlayerDialog = ({
                 name="preferredLastName"
                 label="Preferred last name"
               />
-              <FormTextField
+              <FormDateField
                 control={form.control}
                 name="dateOfBirth"
                 label="Date of birth"
-                type="date"
               />
               <FormTextField control={form.control} name="height" label="Height" />
               <FormTextField

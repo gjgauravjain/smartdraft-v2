@@ -1,8 +1,6 @@
 import { FormTemplateField } from "@/app/api/type/player-profile";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
+import { EntryFieldValueInput } from "./EntryFieldValueInput";
 
 type EntryFieldInputProps = {
   field: FormTemplateField;
@@ -24,40 +22,12 @@ export const EntryFieldInput = ({
         {!field.nullable && <span className="text-destructive"> *</span>}
       </Label>
 
-      {field.fieldType === "SliderInputType" ? (
-        <div className="flex items-center gap-3">
-          <Slider
-            min={field.minValue ?? 0}
-            max={field.maxValue ?? 10}
-            step={1}
-            value={[value ? Number(value) : (field.minValue ?? 0)]}
-            onValueChange={([next]) => onChange(String(next))}
-          />
-          <span className="w-6 text-right text-[12.5px] tabular-nums">
-            {value || field.minValue || 0}
-          </span>
-        </div>
-      ) : (
-        <Input
-          type={
-            field.fieldType === "DateInputType"
-              ? "date"
-              : field.fieldType === "IntegerInputType"
-                ? "number"
-                : "text"
-          }
-          minLength={field.minLength}
-          maxLength={field.maxLength}
-          min={field.minValue}
-          max={field.maxValue}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={cn(
-            "h-9 border-border bg-background text-[13px]",
-            error && "border-destructive",
-          )}
-        />
-      )}
+      <EntryFieldValueInput
+        field={field}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
 
       {error && <p className="text-[11px] text-destructive">{error}</p>}
     </div>

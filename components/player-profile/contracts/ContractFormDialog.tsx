@@ -6,6 +6,7 @@ import {
   useGetContractEndReasons,
   useGetContractTypeOptions,
 } from "@/app/api/react-query/player-profile";
+import { FormDateField } from "@/components/common/fields/FormDateField";
 import { FormSelectField } from "@/components/common/fields/FormSelectField";
 import { FormTextField } from "@/components/common/fields/FormTextfield";
 import { Button } from "@/components/ui/button";
@@ -93,11 +94,10 @@ export const ContractFormDialog = ({
               placeholder="Select a contract type"
             />
 
-            <FormTextField
+            <FormDateField
               control={form.control}
               name="signingDate"
               label="Signing date"
-              type="date"
               required
             />
 

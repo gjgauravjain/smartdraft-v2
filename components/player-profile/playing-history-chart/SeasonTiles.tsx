@@ -8,6 +8,7 @@ type SeasonTilesProps = {
   homeColumnCount: number;
   tileSize: number;
   rowHeight: number;
+  fluid?: boolean;
 };
 
 export const SeasonTiles = ({
@@ -16,6 +17,7 @@ export const SeasonTiles = ({
   homeColumnCount,
   tileSize,
   rowHeight,
+  fluid,
 }: SeasonTilesProps) => {
   const homeRounds = season.rounds.filter((round) => !round.isFinal);
   const finalRounds = season.rounds.filter((round) => round.isFinal);
@@ -31,6 +33,7 @@ export const SeasonTiles = ({
           round={round}
           column={getRoundNumber(round) + 1}
           tileSize={tileSize}
+          fluid={fluid}
         />
       ))}
       {finalRounds.map((round, index) => (
@@ -39,6 +42,7 @@ export const SeasonTiles = ({
           round={round}
           column={homeColumnCount + 2 + index}
           tileSize={tileSize}
+          fluid={fluid}
         />
       ))}
     </div>

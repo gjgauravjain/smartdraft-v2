@@ -1,5 +1,5 @@
 import { PlayerFormEntryType } from "@/app/api/type/player-profile";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { TemplateChip } from "../notes-forms/TemplateChip";
 import { getEntrySummary } from "../notes-forms/util";
 import { OverviewSectionCard } from "./OverviewSectionCard";
@@ -44,7 +44,7 @@ export const LatestNotesSection = ({
             >
               <div className="mb-1.5 flex items-center gap-2 text-[12px] text-muted-foreground">
                 <TemplateChip templateName={entry.name} />
-                <span>{entry.createdAt}</span>
+                <span>{formatDate(entry.createdAt, "DD MMM YYYY")}</span>
                 <span>{entry.createdBy}</span>
               </div>
               <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">

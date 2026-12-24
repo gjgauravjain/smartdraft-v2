@@ -22,3 +22,28 @@ export const countHomeRounds = (season: PlayerAvailabilitySeason) => {
 
 export const countFinalsRounds = (season: PlayerAvailabilitySeason) =>
   season.rounds.filter((round) => round.isFinal).length;
+
+export const getGridTemplateColumns = (
+  homeColumnCount: number,
+  finalsColumnCount: number,
+  tileSize: number,
+) => {
+  const homeTemplate = `repeat(${homeColumnCount}, ${tileSize}px)`;
+  const finalsTemplate =
+    finalsColumnCount > 0
+      ? ` ${DIVIDER_GAP}px repeat(${finalsColumnCount}, ${tileSize}px)`
+      : "";
+  return homeTemplate + finalsTemplate;
+};
+
+export const getFluidGridTemplateColumns = (
+  homeColumnCount: number,
+  finalsColumnCount: number,
+) => {
+  const homeTemplate = `repeat(${homeColumnCount}, minmax(0, 1fr))`;
+  const finalsTemplate =
+    finalsColumnCount > 0
+      ? ` ${DIVIDER_GAP}px repeat(${finalsColumnCount}, minmax(0, 1fr))`
+      : "";
+  return homeTemplate + finalsTemplate;
+};

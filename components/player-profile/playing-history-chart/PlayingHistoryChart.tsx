@@ -1,11 +1,19 @@
 import { PlayerAvailabilitySeason } from "@/app/api/type/player-profile";
 import { useGetTeams } from "@/app/api/react-query/common";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { findTeamCrest } from "../util";
+import { AvailabilityKey } from "./AvailabilityKey";
 import { HeaderRow } from "./HeaderRow";
+import { MobileSeasonRow } from "./MobileSeasonRow";
 import { SeasonLabel } from "./SeasonLabel";
 import { SeasonTiles } from "./SeasonTiles";
-import { countFinalsRounds, countHomeRounds, DIVIDER_GAP } from "./util";
+import {
+  countFinalsRounds,
+  countHomeRounds,
+  getFluidGridTemplateColumns,
+  getGridTemplateColumns,
+} from "./util";
 
 type PlayingHistoryChartProps = {
   availability: PlayerAvailabilitySeason[];
@@ -17,6 +25,7 @@ export const PlayingHistoryChart = ({
   tileSize = 16,
 }: PlayingHistoryChartProps) => {
   const { data: teams = [] } = useGetTeams();
+  const isMobile = useIsMobile();
   const rowHeight = tileSize + 4;
 
   if (!availability.length) {
@@ -31,12 +40,44 @@ export const PlayingHistoryChart = ({
     ...availability.map((season) => countFinalsRounds(season)),
     0,
   );
-
-  const homeTemplate = `repeat(${homeColumnCount}, ${tileSize}px)`;
-  const finalsTemplate =
-    finalsColumnCount > 0 ? ` ${DIVIDER_GAP}px repeat(${finalsColumnCount}, ${tileSize}px)` : "";
-  const gridTemplateColumns = homeTemplate + finalsTemplate;
   const showFinals = finalsColumnCount > 0;
+
+  if (isMobile) {
+    const fluidGridTemplateColumns = getFluidGridTemplateColumns(
+      homeColumnCount,
+      finalsColumnCount,
+    );
+
+    return (
+      <TooltipProvider delayDuration={200}>
+        <div className="flex flex-col gap-2">
+          <HeaderRow
+            homeColumnCount={homeColumnCount}
+            gridTemplateColumns={fluidGridTemplateColumns}
+            showFinals={showFinals}
+            rowHeight={16}
+          />
+          {availability.map((season) => (
+            <MobileSeasonRow
+              key={`${season.season}-${season.teamShortName}-mobile`}
+              season={season}
+              crest={findTeamCrest(teams, season.teamShortName)}
+              gridTemplateColumns={fluidGridTemplateColumns}
+              homeColumnCount={homeColumnCount}
+              tileSize={12}
+            />
+          ))}
+          <AvailabilityKey />
+        </div>
+      </TooltipProvider>
+    );
+  }
+
+  const gridTemplateColumns = getGridTemplateColumns(
+    homeColumnCount,
+    finalsColumnCount,
+    tileSize,
+  );
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -94,14 +135,7 @@ export const PlayingHistoryChart = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-avail-played" /> Played
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-border" /> Missed
-          </span>
-        </div>
+        <AvailabilityKey />
       </div>
     </TooltipProvider>
   );

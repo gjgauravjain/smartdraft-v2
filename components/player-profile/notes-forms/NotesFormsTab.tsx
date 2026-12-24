@@ -23,11 +23,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDate } from "@/lib/utils";
 import { Plus } from "lucide-react";
 import { EntryCell } from "./EntryCell";
 import { EntryFormDialog } from "./EntryFormDialog";
 import { EntryViewDialog } from "./EntryViewDialog";
+import { MobileEntryCard } from "./MobileEntryCard";
 import { TemplateChip } from "./TemplateChip";
 import { getTemplateLabel } from "./util";
 
@@ -52,6 +54,7 @@ export const NotesFormsTab = ({
     canSee,
   );
   const { data: templates = [] } = useGetFormTemplates(canSee);
+  const isMobile = useIsMobile();
   const [viewEntry, setViewEntry] = useState<PlayerFormEntryType | null>(null);
   const [formEntry, setFormEntry] = useState<PlayerFormEntryType | null>(null);
   const [newTemplateName, setNewTemplateName] = useState<string | null>(null);
@@ -152,11 +155,25 @@ export const NotesFormsTab = ({
         )}
       </div>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && (
         <p className="py-10 text-center text-[13px] text-muted-foreground">
           No entries
         </p>
-      ) : (
+      )}
+
+      {rows.length > 0 && isMobile && (
+        <div className="flex flex-col">
+          {rows.map((entry) => (
+            <MobileEntryCard
+              key={entry.id}
+              entry={entry}
+              onClick={() => setViewEntry(entry)}
+            />
+          ))}
+        </div>
+      )}
+
+      {rows.length > 0 && !isMobile && (
         <SdTable
           data={rows}
           columns={columns}

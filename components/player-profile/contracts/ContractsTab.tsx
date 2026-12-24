@@ -13,11 +13,13 @@ import { ErrorState } from "@/components/common/ErrorState";
 import SdTable, { SdColumnDef } from "@/components/common/SdTable";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDate } from "@/lib/utils";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { findTeamCrest, formatContractSeasons } from "../util";
 import { ContractFormDialog } from "./ContractFormDialog";
+import { MobileContractCard } from "./MobileContractCard";
 
 const formatSigned = (signingDate: string | null): string => {
   if (!signingDate) return "-";
@@ -37,6 +39,7 @@ export const ContractsTab = ({ orgId, playerId, canChange }: ContractsTabProps) 
   );
   const { data: teams = [] } = useGetTeams();
   const deleteContract = useDeleteContract(orgId, playerId);
+  const isMobile = useIsMobile();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<PlayerContractType | null>(null);
@@ -160,11 +163,29 @@ export const ContractsTab = ({ orgId, playerId, canChange }: ContractsTabProps) 
         )}
       </div>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && (
         <p className="py-10 text-center text-[13px] text-muted-foreground">
           No contracts
         </p>
-      ) : (
+      )}
+
+      {rows.length > 0 && isMobile && (
+        <div className="flex flex-col">
+          {rows.map((contract) => (
+            <MobileContractCard
+              key={contract.id}
+              contract={contract}
+              teams={teams}
+              canChange={canChange}
+              formatSigned={formatSigned}
+              onEdit={() => setEditing(contract)}
+              onDelete={() => setDeleting(contract)}
+            />
+          ))}
+        </div>
+      )}
+
+      {rows.length > 0 && !isMobile && (
         <SdTable
           data={rows}
           columns={columns}

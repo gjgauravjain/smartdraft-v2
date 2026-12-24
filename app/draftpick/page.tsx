@@ -5,7 +5,7 @@ import { PrivateRoute } from '@/components/routes';
 
 export default function DraftPickPage() {
   return (
-    <PrivateRoute>
+    <PrivateRoute area="draft">
       <DraftPicks />
     </PrivateRoute>
   );

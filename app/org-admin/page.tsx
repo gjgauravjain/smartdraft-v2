@@ -4,7 +4,7 @@ import React from "react";
 
 const OrgAdminPage = () => {
   return (
-    <PrivateRoute>
+    <PrivateRoute area="members">
       <OrgAdmin />
     </PrivateRoute>
   );

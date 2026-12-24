@@ -12,10 +12,6 @@ import ApplyCompensationModal from "@/components/transactions/apply-compensation
 import PassPickModal from "@/components/transactions/pass-pick/PassPickModal";
 import DraftNightSelectionModal from "@/components/transactions/draft-night-selection/DraftNightSelectionModal";
 import PriorityPickModal from "@/components/transactions/priority-pick/PriorityPickModal";
-import { hasRebuildDraftEditCapability } from "@/lib/capabilities";
-import { useAuth } from "@/store/useStore";
-import { useEffect } from "react";
-import { toast } from "sonner";
 import { TRANSACTION_MENU_OPTIONS_VALUE } from "./util";
 
 type TransactionModalSwitchProps = {
@@ -27,20 +23,6 @@ const TransactionModalSwitch = ({
   type,
   onClose,
 }: TransactionModalSwitchProps) => {
-  const { user } = useAuth();
-
-  useEffect(() => {
-    const requiresDraftEdit =
-      type === TRANSACTION_MENU_OPTIONS_VALUE.MANUAL_PICK_EDIT ||
-      type === TRANSACTION_MENU_OPTIONS_VALUE.MOVE_PICK ||
-      type === TRANSACTION_MENU_OPTIONS_VALUE.INSERT_PICK;
-
-    if (requiresDraftEdit && !hasRebuildDraftEditCapability(user)) {
-      toast.error("You do not have permission to edit draft picks.");
-      onClose();
-    }
-  }, [type, user, onClose]);
-
   if (!type) return null;
   if (type === TRANSACTION_MENU_OPTIONS_VALUE.TRADE) {
     return <TradeTeamModal isOpen={true} onClose={onClose} />;
@@ -70,18 +52,12 @@ const TransactionModalSwitch = ({
   }
 
   if (type === TRANSACTION_MENU_OPTIONS_VALUE.MANUAL_PICK_EDIT) {
-    if (!hasRebuildDraftEditCapability(user)) return null;
-
     return <ManualPickEditModal isOpen={true} onClose={onClose} />;
   }
   if (type === TRANSACTION_MENU_OPTIONS_VALUE.MOVE_PICK) {
-    if (!hasRebuildDraftEditCapability(user)) return null;
-
     return <MovePickModal isOpen={true} onClose={onClose} />;
   }
   if (type === TRANSACTION_MENU_OPTIONS_VALUE.INSERT_PICK) {
-    if (!hasRebuildDraftEditCapability(user)) return null;
-
     return <InsertPickModal isOpen={true} onClose={onClose} />;
   }
   if (type === TRANSACTION_MENU_OPTIONS_VALUE.PASS_PICKS) {

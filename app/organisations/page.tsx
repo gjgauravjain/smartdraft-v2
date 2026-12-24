@@ -4,7 +4,7 @@ import { PrivateRoute } from "@/components/routes";
 
 const OrganisationPage = () => {
   return (
-    <PrivateRoute>
+    <PrivateRoute requireSuperAdmin>
       <Organisations />
     </PrivateRoute>
   );

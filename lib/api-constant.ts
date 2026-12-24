@@ -350,6 +350,9 @@ export const passPickImpactApiUrl = (projectId: string) =>
 export const createPassPickApiUrl = (projectId: string) =>
   `api/v1/transactions/pass-picks/${projectId}/`;
 
+export const getCapabilitiesApiUrl = (orgId: string) =>
+  `api/v1/organisations/${orgId}/me/capabilities/`;
+
 //Organisatiob APIS
 export const getOrganisationListApiUrl = () => `api/v1/organisations/fetch/`;
 export const getOrganisactionDetailsApiUrl = (id: string) =>

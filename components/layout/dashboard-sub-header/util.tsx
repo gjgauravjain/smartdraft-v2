@@ -1,6 +1,4 @@
-import { UserDetailsType } from "@/app/api/type/common";
 import { ProjectType } from "@/app/api/type/projects";
-import { hasRebuildDraftEditCapability } from "@/lib/capabilities";
 import {
   ArrowLeftRight,
   ListOrdered,
@@ -122,20 +120,3 @@ export const TRANSACTION_MENU_OPTIONS = [
   },
 ] as const;
 
-const DRAFT_EDIT_MENU_VALUES = new Set<string>([
-  TRANSACTION_MENU_OPTIONS_VALUE.MANUAL_PICK_EDIT,
-  TRANSACTION_MENU_OPTIONS_VALUE.MOVE_PICK,
-  TRANSACTION_MENU_OPTIONS_VALUE.INSERT_PICK,
-  TRANSACTION_MENU_OPTIONS_VALUE.PASS_PICKS,
-]);
-
-export const getTransactionMenuOptions = (
-  user: UserDetailsType | null | undefined,
-) => {
-  const hasDraftEdit = hasRebuildDraftEditCapability(user);
-
-  return TRANSACTION_MENU_OPTIONS.filter((option) => {
-    if (!DRAFT_EDIT_MENU_VALUES.has(option.value)) return true;
-    return hasDraftEdit;
-  });
-};

@@ -1,15 +1,27 @@
-import { UserDetailsType } from "@/app/api/type/common";
+import { CapabilityAreaName } from "@/app/api/type/capabilities";
+import { useGetCapabilities } from "@/app/api/react-query/capabilities";
+import { useAppState } from "@/store/useStore";
 
-export const REBUILD_DRAFT_EDIT_CAPABILITY = "rebuild_draft_edit";
+export function useCapabilities() {
+  const { currentOrganisation } = useAppState();
+  const { data, isLoading, isError, refetch } =
+    useGetCapabilities(currentOrganisation);
 
-export const hasRebuildDraftEditCapability = (
-  user: UserDetailsType | null | undefined,
-): boolean => {
-  if (!user) return false;
-  if (user.isSuperuser) return true;
+  const isReady = !isLoading && !isError && !!data;
 
-  return (
-    user.userPermissions.includes(REBUILD_DRAFT_EDIT_CAPABILITY) ||
-    user.groups.includes(REBUILD_DRAFT_EDIT_CAPABILITY)
-  );
-};
+  const canSee = (area: CapabilityAreaName): boolean =>
+    isReady && data!.areas[area].see !== "none";
+
+  const canChange = (area: CapabilityAreaName): boolean =>
+    isReady && data!.areas[area].change !== "none";
+
+  return {
+    capabilities: data ?? null,
+    isLoading: !isReady && !isError,
+    isError,
+    isSuperAdmin: isReady && data!.isSuperAdmin,
+    canSee,
+    canChange,
+    refetch,
+  };
+}

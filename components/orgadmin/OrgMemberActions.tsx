@@ -29,6 +29,7 @@ type OrgMemberActionsProps = {
   orgName: string;
   isOwnRow: boolean;
   isUpdating: boolean;
+  canManage: boolean;
   onMakeAdmin: (member: OrgMemberType) => void;
   onRevokeAdmin: (member: OrgMemberType) => void;
   onRemove: (member: OrgMemberType) => void;
@@ -39,6 +40,7 @@ export const OrgMemberActions = ({
   orgName,
   isOwnRow,
   isUpdating,
+  canManage,
   onMakeAdmin,
   onRevokeAdmin,
   onRemove,
@@ -50,6 +52,10 @@ export const OrgMemberActions = ({
     useState<OrgAdminRoleDialogMode | null>(null);
   const isAdmin = isOrgAdminMember(member);
   const memberName = getMemberFullName(member);
+
+  if (!canManage) {
+    return null;
+  }
 
   const closeMenu = () => {
     setOpen(false);

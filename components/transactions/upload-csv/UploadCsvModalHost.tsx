@@ -1,15 +1,16 @@
 "use client";
 
-import { useAuth, useStore } from "@/store/useStore";
+import { useCapabilities } from "@/lib/capabilities";
+import { useStore } from "@/store/useStore";
 import UploadCsvModal from "./UploadCsvModal";
 
 const UploadCsvModalHost = () => {
-  const { user } = useAuth();
+  const { isSuperAdmin } = useCapabilities();
   const uploadCsvTransactionTypeModal = useStore(
     (state) => state.uploadCsvTransactionTypeModal,
   );
 
-  if (!user?.isSuperuser) return null;
+  if (!isSuperAdmin) return null;
   if (!uploadCsvTransactionTypeModal?.transactionType) return null;
 
   return (

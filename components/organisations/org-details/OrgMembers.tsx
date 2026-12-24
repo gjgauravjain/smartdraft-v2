@@ -114,6 +114,7 @@ export function OrgMembersList({
                     orgName={orgName}
                     isOwnRow={member.userId === currentUserId}
                     isUpdating={!!isUpdating}
+                    canManage
                     onMakeAdmin={onMakeAdmin}
                     onRevokeAdmin={onRevokeAdmin}
                     onRemove={onRemoveMember}
@@ -218,6 +219,7 @@ export function OrgMembersList({
                         orgName={orgName}
                         isOwnRow={member.userId === currentUserId}
                         isUpdating={!!isUpdating}
+                        canManage
                         onMakeAdmin={onMakeAdmin}
                         onRevokeAdmin={onRevokeAdmin}
                         onRemove={onRemoveMember}

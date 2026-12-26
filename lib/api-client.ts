@@ -4,6 +4,14 @@ import { toast } from "sonner";
 import { getQueryClient } from "@/app/provider";
 import { CAPABILITIES_QUERY_KEY } from "@/app/api/react-query/capabilities";
 
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    // Skip the global 403 toast/capabilities-refetch for calls where a 403
+    // is an expected, silently-handled outcome (e.g. contracts visibility).
+    suppressErrorToast?: boolean;
+  }
+}
+
 const AUTH_TOKEN_KEY = "authToken";
 
 const apiClient = axios.create({
@@ -69,10 +77,12 @@ if (typeof window !== "undefined") {
     },
     async (error) => {
       if (error.response?.status === 403) {
-        toast.error("You don't have access to do that.");
-        getQueryClient().invalidateQueries({
-          queryKey: [CAPABILITIES_QUERY_KEY],
-        });
+        if (!error.config?.suppressErrorToast) {
+          toast.error("You don't have access to do that.");
+          getQueryClient().invalidateQueries({
+            queryKey: [CAPABILITIES_QUERY_KEY],
+          });
+        }
         return Promise.reject(error);
       }
 

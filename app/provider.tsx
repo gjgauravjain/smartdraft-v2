@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const createQueryClient = () =>
   new QueryClient({
@@ -12,12 +12,10 @@ const createQueryClient = () =>
     },
   });
 
-// A fresh client per request on the server avoids leaking cache across users;
-// the browser reuses one client so navigation keeps the cache.
 let browserQueryClient: QueryClient | undefined;
 
 export const getQueryClient = () => {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return createQueryClient();
   }
   if (!browserQueryClient) {

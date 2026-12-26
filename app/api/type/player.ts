@@ -79,6 +79,7 @@ export type PlayerLookupType = {
   playerId: string;
   name: string;
   teamId: string | null;
+  teamShortName: string | null;
 };
 
 export type ProjectPlayer = {

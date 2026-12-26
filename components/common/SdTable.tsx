@@ -28,6 +28,7 @@ type Props<T> = {
   rowKey: (row: T) => string | number;
   highlightRow?: (row: T) => boolean;
   accentRow?: (row: T) => boolean;
+  onRowClick?: (row: T) => void;
   defaultSortKey?: string;
   defaultSortDir?: SortDir;
   className?: string;
@@ -47,6 +48,7 @@ function SdTable<T>({
   rowKey,
   highlightRow,
   accentRow,
+  onRowClick,
   defaultSortKey,
   defaultSortDir = "asc",
   className,
@@ -174,9 +176,11 @@ function SdTable<T>({
               return (
                 <div
                   key={rowKey(row)}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={cn(
                     "grid items-center transition-colors",
                     "border-b border-table-row-border",
+                    onRowClick && "cursor-pointer hover:bg-table-row-hover",
                     accented && "bg-primary-light",
                     !accented && highlighted && "bg-table-row-hover",
                     highlighted &&

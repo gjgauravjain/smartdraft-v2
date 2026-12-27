@@ -2,6 +2,7 @@
 import {
   PlayerDatabaseAwardCategoryOption,
   PlayerDatabaseClubOption,
+  PlayerDatabaseDetails,
   PlayerDatabaseEligibilityTypeOption,
   PlayerDatabaseListParams,
   PlayerDatabaseListResponse,
@@ -113,6 +114,31 @@ export const transformPlayerDatabaseOptions = (
   awardCategories: (data?.award_categories ?? []).map(
     transformAwardCategoryOption,
   ),
+});
+
+export const transformPlayerDatabaseDetails = (
+  data: any,
+): PlayerDatabaseDetails => ({
+  id: data?.id ?? 0,
+  displayName: data?.display_name ?? "",
+  firstName: data?.first_name ?? "",
+  lastName: data?.last_name ?? "",
+  preferredFirstName: data?.preferred_first_name ?? null,
+  preferredLastName: data?.preferred_last_name ?? null,
+  dateOfBirth: data?.date_of_birth ?? null,
+  height: data?.height ?? null,
+  state: data?.state ?? null,
+  stateLabel: data?.state_label ?? null,
+  position: data?.position ?? "",
+  positionLabel: data?.position_label ?? "",
+  positionShortLabel: data?.position_short_label ?? "",
+  secondaryPosition: data?.secondary_position ?? null,
+  secondaryPositionLabel: data?.secondary_position_label ?? null,
+  secondaryPositionShortLabel: data?.secondary_position_short_label ?? null,
+  preferredFoot: data?.preferred_foot ?? null,
+  preferredFootLabel: data?.preferred_foot_label ?? null,
+  juniorTeam: data?.junior_team ?? null,
+  externalId: data?.external_id ?? null,
 });
 
 export const buildPlayerDatabaseListQueryString = (

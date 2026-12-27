@@ -22,6 +22,7 @@ type PlayerDatabaseMobileCardProps = {
     value: string,
   ) => Promise<boolean>;
   onDelete: (row: PlayerDatabaseRow) => void;
+  onEditPlayer: (row: PlayerDatabaseRow) => void;
 };
 
 export const PlayerDatabaseMobileCard = ({
@@ -31,6 +32,7 @@ export const PlayerDatabaseMobileCard = ({
   canChange,
   onPositionChange,
   onDelete,
+  onEditPlayer,
 }: PlayerDatabaseMobileCardProps) => {
   const router = useRouter();
   const goToProfile = () =>
@@ -56,9 +58,7 @@ export const PlayerDatabaseMobileCard = ({
           row={row}
           canChange={canChange}
           onViewProfile={goToProfile}
-          onEdit={(target) =>
-            router.push(`${routeUrl.playerDatabaseEdit}?playerId=${target.id}`)
-          }
+          onEdit={onEditPlayer}
           onDelete={onDelete}
         />
       </div>

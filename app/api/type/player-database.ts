@@ -105,6 +105,29 @@ export type PlayerDatabaseFilters = {
   juniorTeam: string;
 };
 
+export type PlayerDatabaseDetails = {
+  id: number;
+  displayName: string;
+  firstName: string;
+  lastName: string;
+  preferredFirstName: string | null;
+  preferredLastName: string | null;
+  dateOfBirth: string | null;
+  height: number | null;
+  state: string | null;
+  stateLabel: string | null;
+  position: string;
+  positionLabel: string;
+  positionShortLabel: string;
+  secondaryPosition: string | null;
+  secondaryPositionLabel: string | null;
+  secondaryPositionShortLabel: string | null;
+  preferredFoot: string | null;
+  preferredFootLabel: string | null;
+  juniorTeam: string | null;
+  externalId: string | null;
+};
+
 export type PlayerDatabaseListParams = {
   page: number;
   pageSize: number;

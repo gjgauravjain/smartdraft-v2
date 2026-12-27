@@ -1,11 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useGetTeams } from "@/app/api/react-query/common";
+import { PlayerDatabaseRow } from "@/app/api/type/player-database";
 import { ConfirmDangerDialog } from "@/components/common/ConfirmDangerDialog";
 import { ErrorState } from "@/components/common/ErrorState";
 import { MobileHeader } from "@/components/common/MobileHeader";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -15,9 +22,10 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { routeUrl } from "@/lib/route-url";
 import { Plus } from "lucide-react";
+import { AddEditPlayerDialog } from "./add-edit/AddEditPlayerDialog";
 import { FilterChips } from "./FilterChips";
+import { ImportPlayersDialog } from "./import/ImportPlayersDialog";
 import { PlayerDatabaseMobileCard } from "./PlayerDatabaseMobileCard";
 import { PlayerDatabasePager } from "./PlayerDatabasePager";
 import { PlayerDatabaseTable } from "./PlayerDatabaseTable";
@@ -34,11 +42,15 @@ const MOBILE_SORT_OPTIONS = [
 ];
 
 export const PlayerDatabase = () => {
-  const router = useRouter();
   const isMobile = useIsMobile();
   const { data: teams = [] } = useGetTeams();
+  const [addEditTarget, setAddEditTarget] = useState<"add" | string | null>(
+    null,
+  );
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const {
+    orgId,
     canChangePlayers,
     search,
     onSearchChange,
@@ -68,6 +80,9 @@ export const PlayerDatabase = () => {
     handleDelete,
     isDeleting,
   } = usePlayerDatabaseWizard();
+
+  const handleEditPlayer = (row: PlayerDatabaseRow) =>
+    setAddEditTarget(String(row.id));
 
   const content = () => {
     if (!options || isListLoading) {
@@ -116,6 +131,7 @@ export const PlayerDatabase = () => {
               canChange={canChangePlayers}
               onPositionChange={updatePosition}
               onDelete={setDeleteTarget}
+              onEditPlayer={handleEditPlayer}
             />
           ))}
         </div>
@@ -133,12 +149,15 @@ export const PlayerDatabase = () => {
         canChange={canChangePlayers}
         onPositionChange={updatePosition}
         onDelete={setDeleteTarget}
+        onEditPlayer={handleEditPlayer}
       />
     );
   };
 
   return (
-    <div className={isMobile ? "flex h-[91vh] flex-col" : "h-[92vh] overflow-auto"}>
+    <div
+      className={isMobile ? "flex h-[91vh] flex-col" : "h-[92vh] overflow-auto"}
+    >
       {isMobile && (
         <MobileHeader
           title="Player Database"
@@ -161,13 +180,19 @@ export const PlayerDatabase = () => {
               )}
             </div>
             {canChangePlayers && (
-              <Button
-                size="sm"
-                onClick={() => router.push(routeUrl.playerDatabaseAdd)}
-              >
-                <Plus className="h-4 w-4" />
-                Add player
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm">
+                    <Plus className="h-4 w-4" />
+                    Add player
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setAddEditTarget("add")}>
+                    Add one player
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
 
@@ -242,6 +267,21 @@ export const PlayerDatabase = () => {
         onConfirm={handleDelete}
         isLoading={isDeleting}
       />
+
+      {addEditTarget && (
+        <AddEditPlayerDialog
+          orgId={orgId}
+          playerId={addEditTarget === "add" ? null : addEditTarget}
+          onClose={() => setAddEditTarget(null)}
+        />
+      )}
+
+      {isImportOpen && (
+        <ImportPlayersDialog
+          orgId={orgId}
+          onClose={() => setIsImportOpen(false)}
+        />
+      )}
     </div>
   );
 };

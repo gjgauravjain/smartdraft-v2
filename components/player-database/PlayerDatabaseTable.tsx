@@ -29,6 +29,7 @@ type PlayerDatabaseTableProps = {
     value: string,
   ) => Promise<boolean>;
   onDelete: (row: PlayerDatabaseRow) => void;
+  onEditPlayer: (row: PlayerDatabaseRow) => void;
 };
 
 const renderCellValue = (
@@ -115,6 +116,7 @@ export const PlayerDatabaseTable = ({
   canChange,
   onPositionChange,
   onDelete,
+  onEditPlayer,
 }: PlayerDatabaseTableProps) => {
   const router = useRouter();
   const visibleColumns = PLAYER_DATABASE_COLUMNS.filter((c) =>
@@ -185,9 +187,7 @@ export const PlayerDatabaseTable = ({
                 row={row}
                 canChange={canChange}
                 onViewProfile={goToProfile}
-                onEdit={(target) =>
-                  router.push(`${routeUrl.playerDatabaseEdit}?playerId=${target.id}`)
-                }
+                onEdit={onEditPlayer}
                 onDelete={onDelete}
               />
             </div>

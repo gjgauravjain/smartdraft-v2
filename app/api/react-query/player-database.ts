@@ -1,8 +1,10 @@
 import apiClient from "@/lib/api-client";
 import {
+  createOrganisationPlayerApiUrl,
   deleteOrganisationPlayerApiUrl,
   getPlayerDatabaseListApiUrl,
   getPlayerDatabaseOptionsApiUrl,
+  getPlayerDetailsApiUrl,
   updateOrganisationPlayerApiUrl,
 } from "@/lib/api-constant";
 import { useAuth } from "@/store/useStore";
@@ -10,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlayerDatabaseListParams } from "../type/player-database";
 import {
   buildPlayerDatabaseListQueryString,
+  transformPlayerDatabaseDetails,
   transformPlayerDatabaseList,
   transformPlayerDatabaseOptions,
 } from "../util/player-database";
@@ -51,6 +54,56 @@ export const useGetPlayerDatabaseOptions = (orgId: string, enabled = true) => {
     },
     enabled: !!accessToken && !!orgId && enabled,
     staleTime: 10 * 60 * 1000,
+  });
+};
+
+export const useGetPlayerDatabaseDetails = (
+  orgId: string,
+  playerId: string,
+  enabled = true,
+) => {
+  const { accessToken } = useAuth();
+
+  return useQuery({
+    queryKey: ["playerDatabaseDetails", orgId, playerId],
+    queryFn: async () => {
+      const { data } = await apiClient.get(
+        getPlayerDetailsApiUrl(orgId, playerId),
+        { suppressErrorToast: true },
+      );
+      return transformPlayerDatabaseDetails(data);
+    },
+    enabled: !!accessToken && !!orgId && !!playerId && enabled,
+    retry: 0,
+  });
+};
+
+export const useCreatePlayerDatabasePlayer = (orgId: string) => {
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) => {
+      const { data } = await apiClient.post(
+        createOrganisationPlayerApiUrl(orgId),
+        body,
+        { suppressErrorToast: true },
+      );
+      return transformPlayerDatabaseDetails(data);
+    },
+  });
+};
+
+export const useUpdatePlayerDatabasePlayer = (
+  orgId: string,
+  playerId: string,
+) => {
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) => {
+      const { data } = await apiClient.put(
+        updateOrganisationPlayerApiUrl(orgId, playerId),
+        body,
+        { suppressErrorToast: true },
+      );
+      return transformPlayerDatabaseDetails(data);
+    },
   });
 };
 

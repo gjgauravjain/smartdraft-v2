@@ -18,3 +18,37 @@ export type DraftOptionType = {
   label: string;
   year: string;
 };
+
+export type ProjectSummaryClub = {
+  id: number;
+  name: string;
+  shortName: string;
+  image: string | null;
+} | null;
+
+export type ProjectSummaryDraftType = {
+  value: string;
+  label: string;
+};
+
+export type ProjectSummaryRow = {
+  id: string;
+  name: string;
+  description: string;
+  club: ProjectSummaryClub;
+  draftType: ProjectSummaryDraftType;
+  year: string;
+  created: string | null;
+  scenarioCount: number;
+  transactionCount: number;
+};
+
+export type ListSpotLimits = {
+  min: number;
+  max: number;
+};
+
+export type ProjectsSummaryResponse = {
+  projects: ProjectSummaryRow[];
+  listSpotLimits: ListSpotLimits;
+};

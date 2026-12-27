@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { X } from "lucide-react";
 import {
   Dialog,
@@ -33,15 +34,44 @@ type ProjectFormFieldsProps = {
   draftTypeOptions: SelectOption[];
   teamOptions: SelectOption[];
   isMobile?: boolean;
+  lockedFields?: { draftTypeLabel: string; year: string; clubName: string };
 };
 
-function ProjectFormFields({
+const LockedProjectFields = ({
+  draftTypeLabel,
+  year,
+  clubName,
+}: {
+  draftTypeLabel: string;
+  year: string;
+  clubName: string;
+}) => {
+  const rows = [
+    { label: "Draft type", value: draftTypeLabel || "—" },
+    { label: "Year", value: year || "—" },
+    { label: "Club", value: clubName || "—" },
+  ];
+
+  return (
+    <dl className="grid grid-cols-[100px_minmax(0,1fr)] gap-y-2 border-t border-border pt-3.5">
+      {rows.map((row) => (
+        <Fragment key={row.label}>
+          <dt className={cn(labelClassName, "font-semibold")}>{row.label}</dt>
+          <dd className="truncate text-[13px] text-foreground">{row.value}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+};
+
+const ProjectFormFields = ({
   control,
   descriptionLength,
   draftTypeOptions,
   teamOptions,
   isMobile = false,
-}: ProjectFormFieldsProps) {
+  lockedFields,
+}: ProjectFormFieldsProps) => {
   const fieldsClassName = cn(
     isMobile ? mobileFieldClassName : fieldClassName,
     labelOverrideClassName,
@@ -76,36 +106,42 @@ function ProjectFormFields({
         />
       </div>
 
-      <FormSelectField
-        control={control}
-        name="draftType"
-        label="Draft type"
-        required
-        placeholder="Select draft type"
-        options={draftTypeOptions}
-        emptyMessage="No draft types found."
-        description="Sets the starting ladder/order and the draft year."
-        className={cn(
-          fieldsClassName,
-          "[&_p]:text-[rgb(115,123,136)] dark:[&_p]:text-[rgb(130,143,158)]",
-        )}
-      />
+      {lockedFields ? (
+        <LockedProjectFields {...lockedFields} />
+      ) : (
+        <>
+          <FormSelectField
+            control={control}
+            name="draftType"
+            label="Draft type"
+            required
+            placeholder="Select draft type"
+            options={draftTypeOptions}
+            emptyMessage="No draft types found."
+            description="Sets the starting ladder/order and the draft year."
+            className={cn(
+              fieldsClassName,
+              "[&_p]:text-[rgb(115,123,136)] dark:[&_p]:text-[rgb(130,143,158)]",
+            )}
+          />
 
-      <FormSelectField
-        control={control}
-        name="team"
-        label="Club"
-        required
-        placeholder="Select club"
-        options={teamOptions}
-        emptyMessage="No clubs found."
-        className={fieldsClassName}
-      />
+          <FormSelectField
+            control={control}
+            name="team"
+            label="Club"
+            required
+            placeholder="Select club"
+            options={teamOptions}
+            emptyMessage="No clubs found."
+            className={fieldsClassName}
+          />
+        </>
+      )}
     </>
   );
-}
+};
 
-export function ProjectFormModal(props: ProjectFormModalProps) {
+export const ProjectFormModal = (props: ProjectFormModalProps) => {
   const { open, onOpenChange } = props;
   const isMobile = useIsMobile();
   const {
@@ -115,6 +151,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
     descriptionLength,
     draftTypeOptions,
     teamOptions,
+    formError,
     handleCancel,
     handleSubmit,
   } = useProjectFormModal(props);
@@ -122,12 +159,27 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
   const title = isEditing ? "Edit project" : "New project";
   const submitLabel = isEditing ? "Save changes" : "Create project";
 
+  const lockedFields = isEditing
+    ? {
+        draftTypeLabel: props.project?.draftTypeLabel ?? "",
+        year: props.project?.year ?? "",
+        clubName: props.project?.clubName ?? "",
+      }
+    : undefined;
+
   const formFieldsProps = {
     control: form.control,
     descriptionLength,
     draftTypeOptions,
     teamOptions,
+    lockedFields,
   };
+
+  const errorBanner = formError ? (
+    <div className="rounded-[8px] bg-destructive/10 px-3 py-2.5 text-[12.5px] font-medium text-destructive">
+      {formError}
+    </div>
+  ) : null;
 
   if (isMobile) {
     return (
@@ -166,6 +218,8 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                     and default players are set up automatically.
                   </p>
                 )}
+
+                {errorBanner && <div className="mb-[18px]">{errorBanner}</div>}
 
                 <div className="flex flex-col gap-[18px]">
                   <ProjectFormFields {...formFieldsProps} isMobile />
@@ -228,6 +282,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
             </div>
 
             <div className="flex flex-col gap-4 px-[22px] py-5">
+              {errorBanner}
               <ProjectFormFields {...formFieldsProps} />
             </div>
 
@@ -254,6 +309,6 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
       </DialogContent>
     </Dialog>
   );
-}
+};
 
 export default ProjectFormModal;

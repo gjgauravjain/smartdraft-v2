@@ -11,6 +11,8 @@ import { DesktopProjectDropdown } from "./DesktopProjectDropdown";
 import { useStore } from "@/store/useStore";
 import { DraftBoardIcon } from "@/components/common/icons";
 import { Button } from "@/components/ui/button";
+import { routeUrl } from "@/lib/route-url";
+import Link from "next/link";
 
 interface ProjectDropdownProps {
   projects?: ProjectType[];
@@ -49,11 +51,18 @@ export const ProjectDropdown = ({
           title="Switch project"
           subtitle={selectedProject?.projectName}
           footer={
-            <div className=" gap-2.5 border-t border-border bg-secondary px-[22px] py-3.5 dark:bg-muted">
+            <div className="flex flex-col gap-2 border-t border-border bg-secondary px-[22px] py-3.5 dark:bg-muted">
               <Button className="w-full" onClick={onNewProject}>
                 <PlusIcon />
                 <span className="text-[13.5px] font-semibold">New project</span>
               </Button>
+              <Link
+                href={routeUrl.projectList}
+                onClick={() => setSheetOpen(false)}
+                className="flex h-9 w-full items-center justify-center text-[13px] font-semibold text-muted-foreground"
+              >
+                View all projects
+              </Link>
             </div>
           }
         >

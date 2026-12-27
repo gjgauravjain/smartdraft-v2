@@ -1,11 +1,7 @@
 "use client";
 
 import { ListSpotsGridData } from "@/app/api/type/roster-spots";
-import {
-  clampListSpots,
-  LIST_SPOTS_MAX,
-  LIST_SPOTS_MIN,
-} from "@/app/api/util/roster-spots";
+import { LIST_SPOTS_MAX, LIST_SPOTS_MIN } from "@/app/api/util/roster-spots";
 import { TeamType } from "@/app/api/type/common";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -18,6 +14,8 @@ type ListSpotsGridProps = {
   isLoading?: boolean;
   onChange: (teamId: number, year: number, value: number) => void;
   className?: string;
+  min?: number;
+  max?: number;
 };
 
 const StepperButton = ({
@@ -51,11 +49,15 @@ const StepperButton = ({
 
 const ListSpotsStepper = ({
   value,
+  min,
+  max,
   onDecrement,
   onIncrement,
   size = "default",
 }: {
   value: number;
+  min: number;
+  max: number;
   onDecrement: () => void;
   onIncrement: () => void;
   size?: "default" | "mobile";
@@ -63,7 +65,7 @@ const ListSpotsStepper = ({
   <div className="flex items-center gap-1.5">
     <StepperButton
       label="Decrease list spots"
-      disabled={value <= LIST_SPOTS_MIN}
+      disabled={value <= min}
       onClick={onDecrement}
       size={size}
     >
@@ -79,7 +81,7 @@ const ListSpotsStepper = ({
     </span>
     <StepperButton
       label="Increase list spots"
-      disabled={value >= LIST_SPOTS_MAX}
+      disabled={value >= max}
       onClick={onIncrement}
       size={size}
     >
@@ -93,7 +95,10 @@ const ListSpotsGridTable = ({
   teamsById,
   onChange,
   className,
+  min = LIST_SPOTS_MIN,
+  max = LIST_SPOTS_MAX,
 }: Omit<ListSpotsGridProps, "isLoading">) => {
+  const clamp = (value: number) => Math.min(max, Math.max(min, value));
   const gridTemplateColumns = `36px minmax(140px, 1.4fr) ${grid.years
     .map(() => "minmax(108px, 1fr)")
     .join(" ")}`;
@@ -148,17 +153,19 @@ const ListSpotsGridTable = ({
               </div>
 
               {grid.years.map((year) => {
-                const value = row.spotsByYear[year] ?? LIST_SPOTS_MIN;
+                const value = row.spotsByYear[year] ?? min;
 
                 return (
                   <div key={`${row.teamId}-${year}`}>
                     <ListSpotsStepper
                       value={value}
+                      min={min}
+                      max={max}
                       onDecrement={() =>
-                        onChange(row.teamId, year, clampListSpots(value - 1))
+                        onChange(row.teamId, year, clamp(value - 1))
                       }
                       onIncrement={() =>
-                        onChange(row.teamId, year, clampListSpots(value + 1))
+                        onChange(row.teamId, year, clamp(value + 1))
                       }
                     />
                   </div>
@@ -177,7 +184,10 @@ const ListSpotsGridCards = ({
   teamsById,
   onChange,
   className,
+  min = LIST_SPOTS_MIN,
+  max = LIST_SPOTS_MAX,
 }: Omit<ListSpotsGridProps, "isLoading">) => {
+  const clamp = (value: number) => Math.min(max, Math.max(min, value));
   return (
     <div className={cn("space-y-2.5", className)}>
       {grid.rows.map((row, index) => {
@@ -208,7 +218,7 @@ const ListSpotsGridCards = ({
 
             <div className="divide-y divide-border/70">
               {grid.years.map((year) => {
-                const value = row.spotsByYear[year] ?? LIST_SPOTS_MIN;
+                const value = row.spotsByYear[year] ?? min;
 
                 return (
                   <div
@@ -224,11 +234,13 @@ const ListSpotsGridCards = ({
                     <ListSpotsStepper
                       size="mobile"
                       value={value}
+                      min={min}
+                      max={max}
                       onDecrement={() =>
-                        onChange(row.teamId, year, clampListSpots(value - 1))
+                        onChange(row.teamId, year, clamp(value - 1))
                       }
                       onIncrement={() =>
-                        onChange(row.teamId, year, clampListSpots(value + 1))
+                        onChange(row.teamId, year, clamp(value + 1))
                       }
                     />
                   </div>
@@ -248,6 +260,8 @@ export const ListSpotsGrid = ({
   isLoading = false,
   onChange,
   className,
+  min = LIST_SPOTS_MIN,
+  max = LIST_SPOTS_MAX,
 }: ListSpotsGridProps) => {
   const isMobile = useIsMobile();
 
@@ -287,6 +301,8 @@ export const ListSpotsGrid = ({
         teamsById={teamsById}
         onChange={onChange}
         className={className}
+        min={min}
+        max={max}
       />
     );
   }
@@ -297,6 +313,8 @@ export const ListSpotsGrid = ({
       teamsById={teamsById}
       onChange={onChange}
       className={className}
+      min={min}
+      max={max}
     />
   );
 };

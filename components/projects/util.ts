@@ -1,9 +1,8 @@
 import * as yup from "yup";
-import { ProjectType } from "@/app/api/type/projects";
 import { SelectOption } from "@/components/common/fields/FormSelectField";
 import { TeamType } from "@/app/api/type/common";
 import { DraftOptionType } from "@/app/api/type/projects";
-import { ProjectFormValues } from "./type";
+import { ProjectFormValues, ProjectRenameTarget } from "./type";
 import { cn } from "@/lib/utils";
 
 export const PROJECT_DESCRIPTION_MAX_LENGTH = 200;
@@ -31,13 +30,29 @@ export const getProjectFormDefaults = (
 });
 
 export const projectToFormValues = (
-  project: ProjectType,
+  project: ProjectRenameTarget,
 ): ProjectFormValues => ({
-  projectName: project.projectName,
-  projectDescription: project.projectDesc ?? "",
-  draftType: project.draftType,
-  team: project.teamId,
+  projectName: project.name,
+  projectDescription: project.description ?? "",
+  draftType: "",
+  team: "",
 });
+
+export const getRenameFieldErrors = (
+  data: unknown,
+): { projectName?: string; projectDescription?: string } => {
+  if (!data || typeof data !== "object") return {};
+  const errors = data as Record<string, unknown>;
+  const nameError = errors.name;
+  const descriptionError = errors.description;
+
+  return {
+    projectName: Array.isArray(nameError) ? String(nameError[0]) : undefined,
+    projectDescription: Array.isArray(descriptionError)
+      ? String(descriptionError[0])
+      : undefined,
+  };
+};
 
 export const toDraftSelectOptions = (
   options: DraftOptionType[],

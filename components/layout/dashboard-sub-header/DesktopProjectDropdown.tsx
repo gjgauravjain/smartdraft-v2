@@ -6,10 +6,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { routeUrl } from "@/lib/route-url";
 import { useState } from "react";
 import { isPastSeason } from "./util";
 import { DraftBoardIcon } from "@/components/common/icons";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 
 interface ProjectDropdownProps {
   projects: ProjectType[];
@@ -189,6 +191,13 @@ export const DesktopProjectDropdown = ({
             <Plus className="h-[15px] w-[15px]" strokeWidth={1.8} />
             New Project
           </button>
+          <Link
+            href={routeUrl.projectList}
+            onClick={() => setOpen(false)}
+            className="mt-1.5 flex h-8 w-full items-center justify-center rounded-[9px] font-sans text-[12.5px] font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            View all projects
+          </Link>
         </div>
       </PopoverContent>
     </Popover>

@@ -8,7 +8,7 @@ export const routeUrl = {
   draftBoard: '/draftboard',
   draftComparison: '/draft-comparison',
   updateLadder: '/update-ladder',
-  projectList: '/project-list',
+  projectList: '/projects',
   scenarioPlanning: '/scenario-planning',
   smartList: '/smartlist',
   listProjection: '/list-projection',

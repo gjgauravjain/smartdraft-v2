@@ -7,6 +7,9 @@ export const AUTH0_AUDIENCE = process.env.NEXT_PUBLIC_AUTH0_AUDIENCE || "";
 export const loginApiUrl = `${BASE_URL}/Auth/`;
 export const getFlagApiUrl = `Get-Flags/`;
 export const getProjects = () => `api/v1/projects/`;
+export const getProjectsSummaryApi = () => `api/v1/projects/summary/`;
+export const renameProjectApi = (projectId: string) =>
+  `/api/v1/projects/${projectId}/rename/`;
 export const getTooltipInfo = (projectId: number) => `tooltip/${projectId}`;
 export const getAddTradeToolTip = (projectId: number) =>
   `api/v1/visualisations/tooltip/${projectId}/`;

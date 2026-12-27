@@ -4,6 +4,8 @@ import {
   deleteProjectApi,
   getDraftOption,
   getProjects,
+  getProjectsSummaryApi,
+  renameProjectApi,
 } from "@/lib/api-constant";
 import { transformCreateProjectPayload } from "@/app/api/util/projects";
 import { CreateProjectPayload } from "@/app/api/util/projects";
@@ -13,6 +15,9 @@ import {
   transformDraftOptions,
   transformProjectData,
   transformProjectsData,
+  transformProjectSummaryRow,
+  transformProjectsSummaryResponse,
+  transformRenamePayload,
 } from "../util/projects";
 
 export const useGetProjects = () => {
@@ -46,6 +51,7 @@ export const useGetDraftOptions = () => {
 
 const invalidateProjects = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ["projects"] });
+  queryClient.invalidateQueries({ queryKey: ["projects", "summary"] });
 };
 
 export const useCreateProject = () => {
@@ -70,6 +76,44 @@ export const useDeleteProject = () => {
     mutationFn: async (projectId: string) => {
       const { data } = await apiClient.delete(deleteProjectApi(projectId));
       return data;
+    },
+    onSuccess: () => invalidateProjects(queryClient),
+  });
+};
+
+export const useGetProjectsSummary = () => {
+  const { accessToken } = useAuth();
+
+  return useQuery({
+    queryKey: ["projects", "summary"],
+    queryFn: async () => {
+      const { data } = await apiClient.get(getProjectsSummaryApi());
+      return transformProjectsSummaryResponse(data);
+    },
+    enabled: !!accessToken,
+    staleTime: 0,
+    retry: 0,
+  });
+};
+
+export const useRenameProject = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      projectId,
+      name,
+      description,
+    }: {
+      projectId: string;
+      name: string;
+      description: string;
+    }) => {
+      const { data } = await apiClient.put(
+        renameProjectApi(projectId),
+        transformRenamePayload({ name, description }),
+      );
+      return transformProjectSummaryRow(data);
     },
     onSuccess: () => invalidateProjects(queryClient),
   });

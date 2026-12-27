@@ -394,6 +394,17 @@ export const updateOrganisationPlayerApiUrl = (
   playerId: string,
 ) => `api/v1/organisations/${orgId}/players/${playerId}/update/`;
 
+export const getPlayerImportFilesApiUrl = () => `api/v1/player-imports/files/`;
+export const getPlayerImportPreviewApiUrl = (orgId: string, fileName: string) =>
+  `api/v1/organisations/${orgId}/player-imports/${encodeURIComponent(fileName)}/preview/`;
+export const createPlayerImportMergeSelectionsApiUrl = (
+  orgId: string,
+  fileName: string,
+) =>
+  `api/v1/organisations/${orgId}/player-imports/${encodeURIComponent(fileName)}/merge-selections/`;
+export const confirmPlayerImportApiUrl = (orgId: string, fileName: string) =>
+  `api/v1/organisations/${orgId}/player-imports/${encodeURIComponent(fileName)}/confirm/`;
+
 export const getPlayerContractListApiUrl = (orgId: string, playerId: string) =>
   `api/v1/organisations/${orgId}/players/${playerId}/roster-allocations/fetch/`;
 export const createPlayerContractApiUrl = (orgId: string, playerId: string) =>

@@ -377,6 +377,12 @@ export const getOrganisationUsersApiUrl = (orgId: string) =>
 //Player Database APIs
 export const getOrganisationPlayerListApiUrl = (orgId: string) =>
   `api/v1/organisations/${orgId}/players/fetch/`;
+export const getPlayerDatabaseListApiUrl = (
+  orgId: string,
+  queryString: string,
+) => `api/v1/organisations/${orgId}/players/list/?${queryString}`;
+export const getPlayerDatabaseOptionsApiUrl = (orgId: string) =>
+  `api/v1/organisations/${orgId}/players/list/options/`;
 export const createOrganisationPlayerApiUrl = (orgId: string) =>
   `api/v1/organisations/${orgId}/players/create/`;
 export const deleteOrganisationPlayerApiUrl = (

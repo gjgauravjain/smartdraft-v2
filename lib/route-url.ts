@@ -16,6 +16,8 @@ export const routeUrl = {
   tpp: '/tpp',
   contractStatus: '/contract-status',
   playerDatabase: '/player-database',
+  playerDatabaseAdd: '/player-database/add',
+  playerDatabaseEdit: '/player-database/edit',
   playerReports: '/player-reports',
   notesAndForms: '/notes-and-forms',
   playerHome: '/player-home',

@@ -1,4 +1,9 @@
-import { ProjectType, DraftOptionType } from "../type/projects";
+import {
+  ProjectType,
+  DraftOptionType,
+  ProjectSummaryRow,
+  ProjectsSummaryResponse,
+} from "../type/projects";
 
 export type CreateProjectPayload = {
   projectName: string;
@@ -58,3 +63,61 @@ export const transformProjectsData = (data: any[]): ProjectType[] => {
   }
   return data.map(transformProjectData);
 };
+
+export const transformProjectSummaryRow = (row: any): ProjectSummaryRow => ({
+  id: String(row.id),
+  name: row.name,
+  description: row.description ?? "",
+  club: row.club
+    ? {
+        id: row.club.id,
+        name: row.club.name,
+        shortName: row.club.short_name,
+        image: row.club.image ?? null,
+      }
+    : null,
+  draftType: {
+    value: row.draft_type?.value ?? "",
+    label: row.draft_type?.label ?? "Unknown",
+  },
+  year: String(row.year ?? ""),
+  created: row.created ?? null,
+  scenarioCount: row.scenario_count ?? 0,
+  transactionCount: row.transaction_count ?? 0,
+});
+
+export const transformProjectsSummaryResponse = (
+  data: any,
+): ProjectsSummaryResponse => ({
+  projects: Array.isArray(data?.projects)
+    ? data.projects.map(transformProjectSummaryRow)
+    : [],
+  listSpotLimits: {
+    min: data?.list_spot_limits?.min ?? 1,
+    max: data?.list_spot_limits?.max ?? 10,
+  },
+});
+
+export const transformRenamePayload = ({
+  name,
+  description,
+}: {
+  name: string;
+  description: string;
+}) => ({ name, description });
+
+export const projectSummaryRowToProjectType = (
+  row: ProjectSummaryRow,
+): ProjectType => ({
+  id: row.id,
+  projectName: row.name,
+  projectDesc: row.description,
+  teamId: row.club?.id?.toString() ?? "",
+  file: null,
+  year: row.year,
+  draftType: row.draftType.value,
+  draftValueIndexType: "",
+  biddingDiscountType: "",
+  draftLadder: {},
+  user: 0,
+});

@@ -80,7 +80,7 @@ Coding standards, domain knowledge, and preferences that AI should follow.
   }
 
   // ✅ Prefer
-  function ItemList({ items }) {
+  const ItemList = ({ items }) => {
     if (items.length === 0) {
       return <EmptyState />
     }
@@ -92,3 +92,20 @@ Coding standards, domain knowledge, and preferences that AI should follow.
 ## 12. Select Options
 
 - All **default select options** should be defined and exported from the centralized `lib/options.ts` file.
+
+## 13. Function Declarations
+
+- Always use **`const` with arrow functions** instead of the `function` keyword — for components, hooks, handlers, and plain utility functions alike.
+- Example:
+
+  ```tsx
+  // ❌ Avoid
+  export function ProjectCard({ row }: ProjectCardProps) {
+    return <div>{row.name}</div>;
+  }
+
+  // ✅ Prefer
+  export const ProjectCard = ({ row }: ProjectCardProps) => {
+    return <div>{row.name}</div>;
+  };
+  ```

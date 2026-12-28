@@ -1,32 +1,38 @@
 import {
   useCreateProject,
   useGetDraftOptions,
+  useRenameProject,
 } from "@/app/api/react-query/projects";
 import { useGetTeams } from "@/app/api/react-query/common";
+import { getErrorMessage } from "@/lib/api-client";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ProjectFormModalProps, ProjectFormValues } from "./type";
 import {
   getProjectFormDefaults,
+  getRenameFieldErrors,
   projectFormSchema,
   projectToFormValues,
   toDraftSelectOptions,
   toTeamSelectOptions,
 } from "./util";
 
-export function useProjectFormModal({
+export const useProjectFormModal = ({
   open,
   onOpenChange,
   project,
   defaultTeamId,
   onCreated,
-}: ProjectFormModalProps) {
+  onRenamed,
+}: ProjectFormModalProps) => {
   const isEditing = !!project;
   const { data: draftOptions = [] } = useGetDraftOptions();
   const { data: teams = [] } = useGetTeams();
-  const { mutate: createProject, isPending } = useCreateProject();
+  const { mutate: createProject, isPending: isCreating } = useCreateProject();
+  const { mutate: renameProject, isPending: isRenaming } = useRenameProject();
+  const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm<ProjectFormValues>({
     resolver: yupResolver(projectFormSchema),
@@ -38,6 +44,7 @@ export function useProjectFormModal({
       return;
     }
 
+    setFormError(null);
     form.reset(
       project
         ? projectToFormValues(project)
@@ -56,12 +63,45 @@ export function useProjectFormModal({
 
   const handleCancel = () => {
     form.reset();
+    setFormError(null);
     onOpenChange(false);
   };
 
   const handleSubmit = form.handleSubmit((values: ProjectFormValues) => {
-    if (isEditing) {
-      toast.error("Project update is not available yet.");
+    setFormError(null);
+
+    if (isEditing && project) {
+      renameProject(
+        {
+          projectId: project.id,
+          name: values.projectName,
+          description: values.projectDescription,
+        },
+        {
+          onSuccess: (updatedProject) => {
+            toast.success("Saved");
+            form.reset();
+            onOpenChange(false);
+            onRenamed?.(updatedProject);
+          },
+          onError: (error) => {
+            const fieldErrors = getRenameFieldErrors(
+              (error as { response?: { data?: unknown } })?.response?.data,
+            );
+
+            if (fieldErrors.projectName) {
+              form.setError("projectName", { message: fieldErrors.projectName });
+            }
+            if (fieldErrors.projectDescription) {
+              form.setError("projectDescription", {
+                message: fieldErrors.projectDescription,
+              });
+            }
+
+            setFormError(getErrorMessage(error, "Failed to save changes"));
+          },
+        },
+      );
       return;
     }
 
@@ -73,13 +113,13 @@ export function useProjectFormModal({
       { ...values, draftYear },
       {
         onSuccess: (createdProject) => {
-          toast.success("Project created successfully");
+          toast.success("Created " + createdProject.projectName);
           form.reset();
           onOpenChange(false);
           onCreated?.(createdProject);
         },
-        onError: () => {
-          toast.error("Failed to create project");
+        onError: (error) => {
+          setFormError(getErrorMessage(error, "Failed to create project"));
         },
       },
     );
@@ -88,11 +128,12 @@ export function useProjectFormModal({
   return {
     form,
     isEditing,
-    isSubmitting: isPending,
+    isSubmitting: isCreating || isRenaming,
     descriptionLength,
     draftTypeOptions,
     teamOptions,
+    formError,
     handleCancel,
     handleSubmit,
   };
-}
+};

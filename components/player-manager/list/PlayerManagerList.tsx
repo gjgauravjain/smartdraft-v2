@@ -68,6 +68,7 @@ const PlayerManagerList = () => {
     openCreateAgencyDialog,
     closeCreateAgencyDialog,
     createAgentDialogOpen,
+    createAgentAgencyId,
     openCreateAgentDialog,
     closeCreateAgentDialog,
     selectedPlayersForAgent,
@@ -195,6 +196,7 @@ const PlayerManagerList = () => {
                 activeFilterCount={activeFilterCount}
                 canManage={canManage}
                 onAddPlayer={openAddPlayerDialog}
+                onAddAgent={() => openCreateAgentDialog(String(agency.id))}
                 onMovePlayer={openMovePlayerDialog}
                 onRemovePlayer={openRemoveFromAgentDialog}
                 selectedPlayersForAgent={selectedPlayersForAgent}
@@ -362,8 +364,8 @@ const PlayerManagerList = () => {
       <AddPlayerDialog
         key={
           addDialogTarget
-            ? `${addDialogTarget.mode}-${addDialogTarget.agentId ?? ""}-${addDialogTarget.playerId ?? ""}`
-            : "closed"
+            ? `add-player-${addDialogTarget.mode}-${addDialogTarget.agentId ?? ""}-${addDialogTarget.playerId ?? ""}`
+            : "add-player-closed"
         }
         target={addDialogTarget}
         agentOptions={agentOptions}
@@ -374,8 +376,14 @@ const PlayerManagerList = () => {
         onClose={closeCreateAgencyDialog}
       />
       <AgentFormDialog
+        key={
+          createAgentDialogOpen
+            ? `add-agent-${createAgentAgencyId ?? "none"}`
+            : "add-agent-closed"
+        }
         open={createAgentDialogOpen}
         agencyOptions={agencyOptions}
+        defaultCompanyId={createAgentAgencyId}
         onClose={closeCreateAgentDialog}
       />
       <MovePlayerDialog
@@ -413,7 +421,7 @@ const PlayerManagerList = () => {
               <Button
                 size="sm"
                 className="flex-1"
-                onClick={openCreateAgentDialog}
+                onClick={() => openCreateAgentDialog()}
               >
                 Add agent
               </Button>

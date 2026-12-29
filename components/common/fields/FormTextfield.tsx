@@ -35,7 +35,7 @@ export function FormTextField<T extends FieldValues>({
   placeholder,
   disabled,
   className,
-  required,
+  required = false,
   italiseLabel,
   type = "text",
   min,

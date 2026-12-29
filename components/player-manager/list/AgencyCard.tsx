@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DirectoryAgencyRow } from "@/app/api/type/player-manager";
+import { Button } from "@/components/ui/button";
 import {
   PlayerManagerSortColumn,
   PlayerManagerSortState,
@@ -26,6 +27,7 @@ type AgencyCardProps = {
   activeFilterCount: number;
   canManage: boolean;
   onAddPlayer: (agentId: number, agentName: string) => void;
+  onAddAgent: () => void;
   onMovePlayer: (player: ClubViewPlayerRow, agentId: number) => void;
   onRemovePlayer: (player: ClubViewPlayerRow, agentId: number) => void;
   selectedPlayersForAgent: (agentId: number) => ClubViewPlayerRow[];
@@ -49,6 +51,7 @@ export const AgencyCard = ({
   activeFilterCount,
   canManage,
   onAddPlayer,
+  onAddAgent,
   onMovePlayer,
   onRemovePlayer,
   selectedPlayersForAgent,
@@ -101,8 +104,16 @@ export const AgencyCard = ({
       {expanded && (
         <div className="border-t border-border">
           {agency.agents.length === 0 ? (
-            <div className="px-3.5 py-3 text-[12.5px] text-muted-foreground">
-              No agents in this agency
+            <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+              <span className="text-[12.5px] text-muted-foreground">
+                No agents in this agency.
+              </span>
+              {canManage && (
+                <Button size="sm" onClick={onAddAgent}>
+                  <Plus className="mr-1 h-3.5 w-3.5" />
+                  Add agent
+                </Button>
+              )}
             </div>
           ) : (
             agency.agents.map((agent) => (

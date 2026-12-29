@@ -20,9 +20,6 @@ import {
   UpdateAllocationPayload,
 } from "@/app/api/type/player-manager";
 
-// Most option lists are {value, label} pairs (positions, states,
-// eligibility types), but a plain list of years (contract end, eligibility
-// season) comes back as bare numbers, not objects — handle both.
 const toOptions = (options: unknown): DirectoryOption[] =>
   Array.isArray(options)
     ? (options as unknown[]).map((option) => {
@@ -34,8 +31,6 @@ const toOptions = (options: unknown): DirectoryOption[] =>
       })
     : [];
 
-// Clubs come back as {id, short_name}, like every other club reference in
-// this API, not the generic {value, label} shape the other option lists use.
 const toClubOptions = (options: unknown): DirectoryOption[] =>
   Array.isArray(options)
     ? (options as Record<string, unknown>[]).map((option) => ({
@@ -44,7 +39,9 @@ const toClubOptions = (options: unknown): DirectoryOption[] =>
       }))
     : [];
 
-const transformPlayerRow = (row: Record<string, unknown>): DirectoryPlayerRow => ({
+const transformPlayerRow = (
+  row: Record<string, unknown>,
+): DirectoryPlayerRow => ({
   allocationId: row.allocation_id as number,
   playerId: row.player_id as number,
   playerName: row.player_name as string,
@@ -64,7 +61,9 @@ const transformNoAgentPlayerRow = (
   contractEndSeason: (row.contract_end_season as number | null) ?? null,
 });
 
-const transformAgentRow = (row: Record<string, unknown>): DirectoryAgentRow => ({
+const transformAgentRow = (
+  row: Record<string, unknown>,
+): DirectoryAgentRow => ({
   id: row.id as number,
   name: row.name as string,
   firstName: row.first_name as string,
@@ -82,7 +81,9 @@ const transformAgentRow = (row: Record<string, unknown>): DirectoryAgentRow => (
   ),
 });
 
-const transformAgencyRow = (row: Record<string, unknown>): DirectoryAgencyRow => ({
+const transformAgencyRow = (
+  row: Record<string, unknown>,
+): DirectoryAgencyRow => ({
   id: row.id as number,
   name: row.name as string,
   phone: (row.phone as string | null) ?? null,
@@ -97,7 +98,9 @@ const transformAgencyRow = (row: Record<string, unknown>): DirectoryAgencyRow =>
   ),
 });
 
-const transformOptions = (options: Record<string, unknown>): DirectoryOptions => ({
+const transformOptions = (
+  options: Record<string, unknown>,
+): DirectoryOptions => ({
   clubs: toClubOptions(options?.clubs),
   positions: toOptions(options?.positions),
   states: toOptions(options?.states),
@@ -171,7 +174,8 @@ export const transformPreviousAgentOpenResponse = (
   previousAgents: (data.previous_agents as unknown[]) ?? [],
   options: ((data.options as Record<string, unknown>[]) ?? []).map(
     (option) => ({
-      action: option.action as PreviousAgentOpenResponse["options"][number]["action"],
+      action:
+        option.action as PreviousAgentOpenResponse["options"][number]["action"],
       label: option.label as string,
       description: option.description as string,
     }),

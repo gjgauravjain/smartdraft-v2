@@ -119,6 +119,14 @@ export function getSideMenuOptions(
           url: routeUrl.playerDatabase,
           area: "players",
         },
+        {
+          id: "player_manager",
+          label: "Player Manager",
+          toShow: true,
+          icon: SD_ICON_COMPONENTS.player,
+          url: routeUrl.playerManager,
+          area: "players",
+        },
       ],
     },
     {

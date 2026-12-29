@@ -64,6 +64,7 @@ export const useInvalidateDirectory = () => {
   return () =>
     queryClient.invalidateQueries({
       queryKey: [PLAYER_MANAGER_DIRECTORY_QUERY_KEY],
+      refetchType: "all",
     });
 };
 

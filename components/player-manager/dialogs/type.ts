@@ -68,6 +68,7 @@ export type RemoveFromAgentTarget = {
   playerId: number;
   playerName: string;
   agentId: number;
+  agentLabel: string;
   startDate: string | null;
 } | null;
 

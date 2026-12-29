@@ -331,6 +331,9 @@ export const useDirectoryList = () => {
       playerId: player.playerId,
       playerName: player.playerName,
       agentId,
+      agentLabel: player.agencyName
+        ? `${player.agentName}, ${player.agencyName}`
+        : (player.agentName ?? ""),
       startDate: player.startDate,
     });
 

@@ -554,6 +554,28 @@ export const deletePlayerManagerAgencyApiUrl = (
 ) => `/api/v1/organisations/${orgId}/management/agent/${agentId}/delete/`;
 export const getPlayerAllocationApiUrl = (orgId: string) =>
   `api/v1/organisations/${orgId}/management/allocation/fetch/`;
+
+export const getManagementDirectoryApiUrl = (
+  orgId: string,
+  filters: Record<string, string | undefined> = {},
+) => {
+  const base = `api/v1/organisations/${orgId}/management/directory/`;
+  const params = Object.entries(filters).filter(
+    ([, value]) => value !== undefined && value !== "",
+  ) as [string, string][];
+  if (params.length === 0) return base;
+  const search = new URLSearchParams(params).toString();
+  return `${base}?${search}`;
+};
+
+export const reassignAgentPlayersApiUrl = (orgId: string, agentId: string) =>
+  `api/v1/organisations/${orgId}/management/agent/${agentId}/reassign-players/`;
+
+export const moveAgentAgencyApiUrl = (orgId: string, agentId: string) =>
+  `api/v1/organisations/${orgId}/management/agent/${agentId}/move-agency/`;
+
+export const reassignCompanyAgentsApiUrl = (orgId: string, companyId: string) =>
+  `api/v1/organisations/${orgId}/management/company/${companyId}/reassign-agents/`;
 export const bulkCreationRoasterAllocationApiUrl = (orgId: string) =>
   `/api/v1/organisations/${orgId}/roster-allocations/bulk-create/create/`;
 export const validatePlayerApitUrl = (orgId: string) =>
